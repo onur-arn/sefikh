@@ -44,9 +44,10 @@ export const getCurrentUser = cache(async () => {
   });
   if (!session || session.expiresAt < new Date() || session.user.suspendedAt) return null;
 
-  // Droits d'administration accordés par la variable ADMIN_EMAILS (aucun accès direct à la base nécessaire).
-  if (session.user.role !== "ADMIN" && env.adminEmails.includes(session.user.email.toLowerCase())) {
-    await db.user.update({ where: { id: session.user.id }, data: { role: "ADMIN", emailVerifiedAt: session.user.emailVerifiedAt ?? new Date() } });
+  // Droits d'administration accordés par la variable ADMIN_EMAILS, seulement à une adresse confirmée :
+  // sinon n'importe qui pourrait s'inscrire (ou changer son e-mail) avec une adresse de la liste.
+  if (session.user.role !== "ADMIN" && session.user.emailVerifiedAt && env.adminEmails.includes(session.user.email.toLowerCase())) {
+    await db.user.update({ where: { id: session.user.id }, data: { role: "ADMIN" } });
     session.user.role = "ADMIN";
   }
 

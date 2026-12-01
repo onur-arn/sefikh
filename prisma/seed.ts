@@ -2,6 +2,7 @@
 // projets, conversations, historique de recherches pour les tableaux de bord Insights.
 // Lancer : npm run db:seed   (réinitialise les données !)
 
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -13,8 +14,10 @@ import { embedImage } from "../src/lib/clip";
 import { slugify } from "../src/lib/utils";
 
 const db = new PrismaClient();
-const PASSWORD = process.env.SEED_PASSWORD || "Sefikh2026!";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || PASSWORD;
+// Aucun mot de passe dans le code : SEED_PASSWORD / SEED_ADMIN_PASSWORD, sinon tirés au hasard et affichés à la fin.
+const randomPassword = () => `${randomBytes(12).toString("base64url")}9a`;
+const PASSWORD = process.env.SEED_PASSWORD || randomPassword();
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || randomPassword();
 const asset = (n: string) => path.join(__dirname, "seed-assets", `${n}.jpg`);
 
 type Seed = {
@@ -574,7 +577,7 @@ async function main() {
     await db.message.create({ data: { conversationId: conv.id, senderId: o.id, body: "Hello, we would like to discuss a project with you.", createdAt: created } });
   }
 
-  console.log(`\n✔ Seed terminé.\n  Créatif : ${CLIENT_DEMO.email}\n  Maker   : pro@sefikh.demo\n  Mot de passe : ${process.env.SEED_PASSWORD ? "(SEED_PASSWORD)" : PASSWORD}`);
+  console.log(`\n✔ Seed terminé.\n  Créatif : ${CLIENT_DEMO.email}\n  Maker   : pro@sefikh.demo\n  Mot de passe : ${process.env.SEED_PASSWORD ? "(SEED_PASSWORD)" : PASSWORD}\n  Admin (${ADMIN_DEMO.email}) : ${process.env.SEED_ADMIN_PASSWORD ? "(SEED_ADMIN_PASSWORD)" : ADMIN_PASSWORD}\n  (affichés une seule fois, nulle part enregistrés)`);
 }
 
 main()
