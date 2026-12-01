@@ -123,13 +123,14 @@ export function Totals({ rows, total }: { rows: { label: string; value: string; 
   );
 }
 
-export function Sheet({ title, subtitle, footer, children }: { title: string; subtitle: string; footer: string; children: ReactNode }) {
+/** Feuille A4. `brand` remplace l'en-tête SEFIKH (devis : nom de l'artisan émetteur). */
+export function Sheet({ title, subtitle, footer, children, brand }: { title: string; subtitle: string; footer: string; children: ReactNode; brand?: { name: string; baseline?: string } }) {
   return (
     <Page size="A4" style={s.page}>
       <View style={s.header}>
         <View>
-          <Text style={s.logo}>SEFIKH</Text>
-          <Text style={s.baseline}>Search Engine For Interior Know-How</Text>
+          <Text style={brand ? [s.logo, { letterSpacing: 1 }] : s.logo}>{clean(brand?.name ?? "SEFIKH")}</Text>
+          <Text style={s.baseline}>{clean(brand ? (brand.baseline ?? "") : "Search Engine For Interior Know-How")}</Text>
         </View>
         <View>
           <Text style={s.docTitle}>{title}</Text>

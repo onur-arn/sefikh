@@ -1,71 +1,114 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getT } from "@/i18n/server";
+import { LEGAL_DOCS, type LegalBlock, type LegalSlug } from "@/content/legal";
 
-// Textes juridiques types — à faire valider par un juriste avant la mise en ligne.
-const PAGES: Record<string, { title: string; updated: string; sections: [string, string][] }> = {
-  terms: {
-    title: "Terms and conditions",
-    updated: "26 October 2026",
-    sections: [
-      ["1. Purpose", "These terms govern the use of SEFIKH, a platform connecting creative professionals (architects, designers, hoteliers, private clients) with makers (artisans, workshops, manufacturers, material suppliers)."],
-      ["2. Accounts", "You must provide accurate information and keep your password confidential. Each account is personal. Makers guarantee that the work shown in their portfolio is their own or that they hold the rights to publish it."],
-      ["3. Role of SEFIKH", "SEFIKH is an intermediary: contracts for the supply of goods or services are concluded directly between creatives and makers. SEFIKH is not a party to them."],
-      ["4. Subscriptions", "Paid plans are billed monthly. Plans with a 12-month commitment are billed monthly over a minimum period of 12 months; cancellation takes effect at the end of the commitment. Plans without commitment can be cancelled at any time and remain active until the end of the paid period. Payments are processed by Stripe."],
-      ["5. Acceptable use", "Spam, unsolicited commercial messages, harassment, illegal content and attempts to circumvent usage limits are forbidden and may lead to account suspension."],
-      ["6. Content", "You keep ownership of the content you publish and grant SEFIKH a licence to display it on the platform and in its promotion, for as long as it is online."],
-      ["7. Liability", "SEFIKH does its best to keep the service available and accurate but cannot guarantee the quality of the work carried out by makers."],
-      ["8. Governing law", "These terms are governed by French law. Any dispute will be submitted to the competent courts of Paris, subject to mandatory consumer protection rules."],
-    ],
-  },
-  privacy: {
-    title: "Privacy policy",
-    updated: "26 October 2026",
-    sections: [
-      ["Data controller", "SEFIKH is responsible for the processing of your personal data. Contact: privacy@sefikh.com."],
-      ["Data we collect", "Account data (name, e-mail, password hash), profile data, projects, messages and files you share, search history, billing data (handled by Stripe — we never store card numbers) and technical logs."],
-      ["Why we use it", "To provide the service (contract), to secure the platform and produce anonymised market statistics (legitimate interest), to send transactional e-mails, and to comply with accounting obligations (legal obligation)."],
-      ["Retention", "Account data is kept while your account is active and deleted when you delete your account. Invoices are kept 10 years as required by law. Search logs used for statistics are anonymised."],
-      ["Your rights", "You can access, correct, export (Settings → Download my data) and delete your data (Settings → Delete my account). You can also object to processing and lodge a complaint with the CNIL."],
-      ["Sub-processors", "Hosting provider, Stripe (payments), e-mail delivery provider, Anthropic (automatic translation: only the text concerned is sent). Data may be transferred outside the EU under appropriate safeguards."],
-    ],
-  },
-  cookies: {
-    title: "Cookie policy",
-    updated: "26 October 2026",
-    sections: [
-      ["Strictly necessary cookies", "sefikh_session keeps you logged in (30 days). sefikh_vid is an anonymous identifier used to count unique visits. sefikh_locale remembers your language (1 year). These cookies are essential and do not require consent."],
-      ["No advertising cookies", "SEFIKH does not use advertising or third-party tracking cookies. If audience measurement is added later, it will be configured to be exempt from consent or a consent banner will be displayed."],
-      ["Payment", "When you pay, Stripe may set its own cookies to prevent fraud, on its own pages."],
-    ],
-  },
-};
+// Textes officiels (SAS 4S, version validée par la juriste) : affichés en français dans toutes les langues,
+// seule la version française faisant foi (CGU art. 13, CGV art. 11).
+
+const NAV: [LegalSlug, string][] = [
+  ["terms", "Terms of use"],
+  ["sales", "Terms of sale"],
+  ["notice", "Legal notice"],
+  ["privacy", "Privacy policy"],
+  ["cookies", "Cookie policy"],
+];
+
+const doc = (slug: string) => (slug in LEGAL_DOCS ? LEGAL_DOCS[slug as LegalSlug] : null);
 
 export function generateStaticParams() {
-  return Object.keys(PAGES).map((page) => ({ page }));
+  return Object.keys(LEGAL_DOCS).map((page) => ({ page }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/legal/[page]">): Promise<Metadata> {
-  const p = PAGES[(await params).page];
-  const tr = await getT();
-  return p ? { title: tr(p.title) } : {};
+  const d = doc((await params).page);
+  return d ? { title: d.title } : {};
+}
+
+function Block({ b }: { b: LegalBlock }) {
+  if ("h2" in b) return <h2 className="pt-6 text-lg font-semibold text-ink">{b.h2}</h2>;
+  if ("h3" in b) return <h3 className="pt-2 font-semibold text-ink">{b.h3}</h3>;
+  if ("h4" in b) return <h4 className="pt-2 font-mono text-[11.5px] uppercase tracking-[0.06em] text-brass">{b.h4}</h4>;
+  if ("p" in b) return <p className="whitespace-pre-line">{b.p}</p>;
+  if ("ul" in b)
+    return (
+      <ul className="space-y-1.5 pl-1">
+        {b.ul.map((li) => (
+          <li key={li} className="flex gap-2">
+            <span className="text-brass">—</span>
+            <span>{li}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  if ("dl" in b)
+    return (
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,14rem)_1fr]">
+        {b.dl.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-[13px] text-muted">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[36rem] border-collapse text-[13px]">
+        <thead>
+          <tr className="border-b border-ink text-left">
+            {b.table.head.map((h) => (
+              <th key={h} className="py-2 pr-3 align-bottom font-mono text-[10.5px] font-normal uppercase tracking-[0.06em] text-muted">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {b.table.rows.map((row) => (
+            <tr key={row[0]} className="border-b border-line align-top">
+              {row.map((cell, i) => (
+                <td key={i} className={i === 0 ? "py-2.5 pr-3 font-semibold text-ink" : "whitespace-pre-line py-2.5 pr-3"}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export default async function LegalPage({ params }: PageProps<"/legal/[page]">) {
   const tr = await getT();
-  const p = PAGES[(await params).page];
-  if (!p) notFound();
+  const slug = (await params).page;
+  const d = doc(slug);
+  if (!d) notFound();
   return (
     <article className="container-x max-w-3xl py-16">
       <p className="eyebrow">{tr("Legal")}</p>
-      <h1 className="display mt-3 text-5xl">{tr(p.title)}</h1>
-      <p className="mt-2 text-sm text-muted">{tr("Last updated: {updated}", { updated: p.updated })}</p>
-      <div className="mt-10 space-y-8">
-        {p.sections.map(([h, t]) => (
-          <section key={h}>
-            <h2 className="text-lg font-semibold">{tr(h)}</h2>
-            <p className="mt-2 leading-relaxed text-ink-soft">{tr(t)}</p>
-          </section>
+      <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" aria-label={tr("Legal")}>
+        {NAV.map(([s, label]) => (
+          <Link key={s} href={`/legal/${s}`} aria-current={s === slug ? "page" : undefined} className={s === slug ? "text-ink underline underline-offset-4" : "text-muted hover:text-ink"}>
+            {tr(label)}
+          </Link>
+        ))}
+      </nav>
+      <h1 className="display mt-8 text-5xl" lang="fr">
+        {d.title}
+      </h1>
+      <p className="mt-2 text-sm text-muted">{tr("Last updated: {updated}", { updated: d.updated })}</p>
+      {tr.locale !== "fr" && (
+        <p className="mt-6 border-l-2 border-brass pl-4 text-sm text-ink-soft">
+          {tr("This document is published in French, the only legally binding version.")}
+        </p>
+      )}
+      <div lang="fr" className="mt-8 space-y-4 leading-relaxed text-ink-soft">
+        {d.intro && <p className="italic">{d.intro}</p>}
+        {d.blocks.map((b, i) => (
+          <Block key={i} b={b} />
         ))}
       </div>
     </article>

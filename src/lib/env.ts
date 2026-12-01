@@ -22,6 +22,8 @@ export const env = {
   adminEmails: read("ADMIN_EMAILS").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
   stripeSecretKey: read("STRIPE_SECRET_KEY"),
   stripeWebhookSecret: read("STRIPE_WEBHOOK_SECRET"),
+  /** Stripe Tax (CGV art. 4.1) : prix HT + TVA calculée par Stripe (20 % en France, autoliquidation UE, HT hors UE). */
+  stripeTax: read("STRIPE_TAX") === "1",
   storageDir: read("STORAGE_DIR", "./storage"),
   clipEnabled: read("CLIP_MODE", "on") !== "off",
   /** Clé du lien privé de l'interface de choix du visuel (/visuel/<clé>). */

@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { billingParty, ensureInvoiceNumber, INVOICE_VAT_RATE, invoiceAmounts, invoicePeriod, seller } from "@/lib/invoices";
+import { billingParty, ensureInvoiceNumber, invoiceAmounts, invoicePeriod, seller } from "@/lib/invoices";
 import { pdfResponse } from "@/lib/pdf/kit";
 import { InvoicePdf } from "@/lib/pdf/invoice";
 import { getT } from "@/i18n/server";
@@ -23,10 +23,9 @@ export async function GET(_: Request, ctx: RouteContext<"/api/invoices/[id]/pdf"
       status: payment.status,
       period: invoicePeriod(payment),
       description: payment.description ?? "SEFIKH subscription",
-      amounts: invoiceAmounts(payment.amount),
-      vatRate: INVOICE_VAT_RATE,
-      seller: { company: sl.name, address: sl.address, siret: sl.siret, vat: sl.vat, email: sl.email, legal: sl.legal },
-      client,
+      amounts: invoiceAmounts(payment),
+            seller: { company: sl.name, address: sl.address, siret: sl.siret, vat: sl.vat, email: sl.email, legal: sl.legal },
+      client: { ...client, vat: client.vat || payment.customerVat || "" },
       simulated: !payment.stripeInvoiceId,
     }),
     `SEFIKH-${number}.pdf`,

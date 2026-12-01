@@ -7,7 +7,7 @@ const COLUMNS = [
   { title: "Explore", links: [["Explore the craft", "/search"], ["Trends & Insights", "/insights"], ["Journal", "/journal"]] },
   { title: "For professionals", links: [["Join as an artisan", "/join"], ["Business solutions", "/subscription?for=pro"]] },
   { title: "About", links: [["Our story", "/about"], ["Contact", "/contact"], ["FAQ", "/faq"]] },
-  { title: "Legal", links: [["Terms & Conditions", "/legal/terms"], ["Privacy Policy", "/legal/privacy"], ["Cookie Policy", "/legal/cookies"]] },
+  { title: "Legal", links: [["Terms of use", "/legal/terms"], ["Terms of sale", "/legal/sales"], ["Legal notice", "/legal/notice"], ["Privacy policy", "/legal/privacy"], ["Cookie policy", "/legal/cookies"]] },
 ] as const;
 
 export async function SiteFooter() {

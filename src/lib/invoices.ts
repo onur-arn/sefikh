@@ -8,16 +8,16 @@ import { db } from "@/lib/db";
 
 export const INVOICE_VAT_RATE = 20;
 
-/** Vendeur : la société qui édite SEFIKH. Mentions légales renseignées par variables d'environnement. */
+/** Vendeur : SAS 4S, qui édite SEFIKH (mentions légales et CGV du 30/11/2026). Variables INVOICE_SELLER_* pour les surcharger. */
 export function seller() {
   const env = (k: string) => process.env[k]?.trim() || "";
   return {
-    name: env("INVOICE_SELLER_NAME") || "SEFIKH",
-    address: env("INVOICE_SELLER_ADDRESS"),
-    siret: env("INVOICE_SELLER_SIRET"),
-    vat: env("INVOICE_SELLER_VAT"),
-    email: env("INVOICE_SELLER_EMAIL") || process.env.CONTACT_INBOX || "contact@sefikh.com",
-    legal: env("INVOICE_SELLER_LEGAL"), // ex. « SAS 4S au capital de 1 000 € · RCS Caen 000 000 000 »
+    name: env("INVOICE_SELLER_NAME") || "SAS 4S — SEFIKH",
+    address: env("INVOICE_SELLER_ADDRESS") || "3 Rue du Luxembourg, 14540 Castine-en-Plaine, France",
+    siret: env("INVOICE_SELLER_SIRET") || "RCS Caen 943 601 864",
+    vat: env("INVOICE_SELLER_VAT") || "FR90943601864",
+    email: env("INVOICE_SELLER_EMAIL") || "sule.atalay@sefikh.com",
+    legal: env("INVOICE_SELLER_LEGAL") || "SAS au capital de 10 000 € · 943 601 864 R.C.S. Caen",
   };
 }
 
@@ -75,11 +75,27 @@ export async function billingParty(userId: string) {
   };
 }
 
-export function invoiceAmounts(amountCents: number, vatRate = INVOICE_VAT_RATE) {
-  const ttc = amountCents / 100;
-  const ht = Math.round((ttc / (1 + vatRate / 100)) * 100) / 100;
-  return { ht, vat: Math.round((ttc - ht) * 100) / 100, ttc };
+export type VatRegime = "standard" | "reverse_charge" | "outside_scope";
+
+/**
+ * Montants HT / TVA / TTC d'un paiement. Avec Stripe Tax, la TVA réellement facturée est connue
+ * (0 € en autoliquidation UE ou hors UE) ; les anciens paiements sont des TTC à 20 %.
+ */
+export function invoiceAmounts(p: { amount: number; tax?: number | null; taxReason?: string | null }) {
+  const ttc = p.amount / 100;
+  if (p.tax == null) {
+    const ht = Math.round((ttc / (1 + INVOICE_VAT_RATE / 100)) * 100) / 100;
+    return { ht, vat: Math.round((ttc - ht) * 100) / 100, ttc, rate: INVOICE_VAT_RATE, regime: "standard" as VatRegime };
+  }
+  const vat = p.tax / 100;
+  const ht = Math.round((ttc - vat) * 100) / 100;
+  const rate = ht > 0 ? Math.round((vat / ht) * 1000) / 10 : 0;
+  const regime: VatRegime = p.taxReason === "reverse_charge" ? "reverse_charge" : vat === 0 ? "outside_scope" : "standard";
+  return { ht, vat, ttc, rate, regime };
 }
+
+/** Abonnement annuel si la période facturée dépasse 40 jours. */
+export const isAnnualPeriod = (period: { start: Date; end: Date }) => period.end.getTime() - period.start.getTime() > 40 * 86_400_000;
 
 /** Période facturée : enregistrée avec le paiement, sinon un mois (ou un an pour un paiement annuel) à partir de la date de paiement. */
 export function invoicePeriod(p: { createdAt: Date; periodStart: Date | null; periodEnd: Date | null; description: string | null }) {

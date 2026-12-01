@@ -129,7 +129,7 @@ export function QuoteForm({ conversationId, quoteId, number, initial }: { conver
             <Field label={tr("Trade discount (%)")}>
               <NumInput value={d.discountPct} onValue={(n) => set("discountPct", n)} placeholder="0" />
             </Field>
-            <Field label={tr("VAT (%)")}>
+            <Field label={tr("VAT (%)")} hint={tr("You set the VAT rate under your sole responsibility (0 % for VAT exemption or intra-EU reverse charge).")}>
               <NumInput value={d.vatRate} onValue={(n) => set("vatRate", n)} />
             </Field>
             <Field label={tr("Packaging")}>

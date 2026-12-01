@@ -2,6 +2,8 @@ import "server-only";
 import { Text, View } from "@react-pdf/renderer";
 import type { Translator } from "@/i18n/config";
 import { eur } from "@/lib/quotes";
+import { isAnnualPeriod, type VatRegime } from "@/lib/invoices";
+import { invoiceNotes } from "@/components/billing/invoice-document";
 import { C, Meta, Party, Sheet, Table, Totals, clean, s } from "./kit";
 
 type PartyT = { company: string; contact?: string; address: string; vat: string; siret?: string; email: string; phone?: string };
@@ -14,8 +16,7 @@ export function InvoicePdf(p: {
   status: string;
   period: { start: Date; end: Date };
   description: string;
-  amounts: { ht: number; vat: number; ttc: number };
-  vatRate: number;
+  amounts: { ht: number; vat: number; ttc: number; rate: number; regime: VatRegime };
   seller: PartyT & { legal: string };
   client: PartyT;
   simulated: boolean;
@@ -78,15 +79,16 @@ export function InvoicePdf(p: {
       <Totals
         rows={[
           { label: tr("Total excl. VAT"), value: money(amounts.ht), strong: true },
-          { label: tr("VAT ({rate} %)", { rate: tr.number(p.vatRate) }), value: money(amounts.vat) },
+          { label: tr("VAT ({rate} %)", { rate: tr.number(amounts.rate) }), value: money(amounts.vat) },
         ]}
         total={{ label: tr("Total incl. VAT"), value: money(amounts.ttc) }}
       />
       {p.status === "PAID" && p.paidAt && <Text style={{ marginTop: 6, textAlign: "right", color: C.success, fontSize: 8.5 }}>{clean(tr("Paid on {date} by card.", { date: date(p.paidAt) }))}</Text>}
 
       <View style={{ marginTop: 18 }}>
-        <Text style={s.small}>{tr("Subscription payable in advance for the period invoiced. No discount for early payment.")}</Text>
-        <Text style={[s.small, { marginTop: 3 }]}>{clean(tr("Monthly automatic payment. If a payment fails, access to the subscription is suspended after 7 days."))}</Text>
+        {invoiceNotes(tr, amounts.regime, isAnnualPeriod(p.period)).map((n, i) => (
+          <Text key={n} style={[s.small, i > 0 ? { marginTop: 3 } : {}]}>{clean(n)}</Text>
+        ))}
         {p.simulated && <Text style={[s.small, { marginTop: 3, color: C.danger }]}>{tr("Demo invoice: simulated payment, no real charge.")}</Text>}
       </View>
     </Sheet>

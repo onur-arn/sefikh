@@ -34,9 +34,9 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
       ["When will I be charged for my subscription?", "On the day you subscribe, then on the same date every month (monthly billing) or every year (annual billing)."],
       ["How can I update my billing information?", "In “Plan & billing”, open the payment management space to update your card, address or VAT number."],
       ["What happens if my payment fails?", "We notify you by e-mail and in your dashboard. Update your payment method to keep your benefits; without payment, your account returns to the free plan."],
-      ["Can I get a refund? Are there any additional fees?", "A period that has started is not refunded, but you can cancel at any time to stop the next payments. There are no additional fees: all prices include VAT."],
+      ["Can I get a refund? Are there any additional fees?", "A period that has started is not refunded, but you can cancel to stop the next payments. There are no additional fees. Prices include 20% French VAT; businesses in the EU with a valid VAT number and businesses outside the EU are invoiced excluding VAT."],
       ["Is my payment information secure?", "Yes. Payments are handled by Stripe, a certified payment provider. SEFIKH never sees or stores your card number."],
-      ["Will my subscription renew automatically?", "Yes, every month or every year depending on your billing, until you cancel it."],
+      ["Will my subscription renew automatically?", "Yes, every month or every year depending on your billing, until you cancel it: at the latest 48 hours before the monthly renewal date, or one month before the annual renewal date."],
     ],
   },
   {
@@ -44,7 +44,7 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
     items: [
       ["What is included in the free plan?", "3 searches in total (by project, image or category), AI-powered results and an anonymous preview of matching artisans: craft, city, know-how, availability and a selection of their work."],
       ["What is the difference between pro and studio?", "Pro gives unlimited searches, full company profiles with contact details, direct messaging with automatic translation and your supplier library. Studio adds cloud documents for every project, the full Trends & Insights market data and 3 user accesses for your team."],
-      ["Can I cancel/change my subscription at any time?", "Yes. A cancellation takes effect at the end of the period already paid. An upgrade applies immediately; a downgrade applies at the end of the current period."],
+      ["Can I cancel/change my subscription at any time?", "Yes. A cancellation takes effect at the end of the period already paid, provided it is made at least 48 hours before a monthly renewal or one month before an annual renewal. An upgrade applies immediately; a downgrade applies at the end of the current period."],
       ["Is there a free trial for paid plans?", "There is no free trial, but the free plan lets you try the search engine, and our launch offer gives you −20% on your first 2 months with monthly billing."],
       ["What happens when my subscription expires?", "Your account returns to the free plan. For artisans, the profile is no longer shown in search results until a plan is active again."],
       ["Can I switch from a paid plan to the Free plan?", "Yes: cancel your subscription in “Plan & billing”. You keep your benefits until the end of the period already paid."],

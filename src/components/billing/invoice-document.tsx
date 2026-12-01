@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Translator } from "@/i18n/config";
 import { eur } from "@/lib/quotes";
+import { isAnnualPeriod, type VatRegime } from "@/lib/invoices";
 
 type Party = { company: string; contact?: string; address: string; vat: string; siret?: string; email: string; phone?: string };
 
@@ -13,8 +14,7 @@ export function InvoiceDocument(props: {
   status: string;
   period: { start: Date; end: Date };
   description: string;
-  amounts: { ht: number; vat: number; ttc: number };
-  vatRate: number;
+  amounts: { ht: number; vat: number; ttc: number; rate: number; regime: VatRegime };
   seller: Party & { legal: string };
   client: Party;
   simulated: boolean;
@@ -90,7 +90,7 @@ export function InvoiceDocument(props: {
         <table className="ml-auto w-full max-w-sm tabular-nums">
           <tbody>
             <Sum label={tr("Total excl. VAT")} value={money(amounts.ht)} strong />
-            <Sum label={tr("VAT ({rate} %)", { rate: tr.number(props.vatRate) })} value={money(amounts.vat)} />
+            <Sum label={tr("VAT ({rate} %)", { rate: tr.number(amounts.rate) })} value={money(amounts.vat)} />
             <tr className="border-t-2 border-ink">
               <td className="pt-2 font-mono text-[11px] uppercase tracking-[0.08em]">{tr("Total incl. VAT")}</td>
               <td className="pt-2 text-right font-display text-[20px] text-brass">{money(amounts.ttc)}</td>
@@ -101,8 +101,9 @@ export function InvoiceDocument(props: {
       </section>
 
       <section className="mt-7 space-y-1.5 text-[11.5px] text-ink-soft">
-        <p>{tr("Subscription payable in advance for the period invoiced. No discount for early payment.")}</p>
-        <p>{tr("Monthly automatic payment. If a payment fails, access to the subscription is suspended after 7 days.")}</p>
+        {invoiceNotes(tr, amounts.regime, isAnnualPeriod(props.period)).map((n) => (
+          <p key={n}>{n}</p>
+        ))}
         {props.simulated && <p className="text-danger">{tr("Demo invoice: simulated payment, no real charge.")}</p>}
       </section>
 
@@ -145,4 +146,20 @@ function Sum({ label, value, strong }: { label: string; value: string; strong?: 
       <td className={`py-1 text-right ${strong ? "font-medium" : ""}`}>{value}</td>
     </tr>
   );
+}
+
+/** Mentions obligatoires d'une facture d'abonnement B2B (CGV art. 4 et 5, art. L. 441-9 et L. 441-10 du Code de commerce). */
+export function invoiceNotes(tr: Translator, regime: VatRegime, annual: boolean) {
+  return [
+    regime === "reverse_charge"
+      ? tr("Reverse charge: VAT payable by the customer (article 196 of Directive 2006/112/EC).")
+      : regime === "outside_scope"
+        ? tr("VAT not applicable — article 259-1 of the French General Tax Code.")
+        : "",
+    tr("Subscription payable in advance for the period invoiced. No discount for early payment."),
+    annual
+      ? tr("Annual automatic payment. If a payment fails, access to the subscription is suspended after 7 days.")
+      : tr("Monthly automatic payment. If a payment fails, access to the subscription is suspended after 7 days."),
+    tr("Late payment: penalties at the ECB refinancing rate plus 10 percentage points, and a fixed indemnity of €40 for recovery costs (article L. 441-10 of the French Commercial Code)."),
+  ].filter(Boolean);
 }

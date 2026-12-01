@@ -6,12 +6,13 @@ import { eur, quoteTotals, type QuoteData } from "@/lib/quotes";
  * Devis au gabarit du modèle « Devis-type-artisan-décorateur » : feuille A4, imprimable en PDF (window.print).
  * Les champs vides restent des lignes à compléter, comme sur le modèle papier.
  */
-export function QuoteDocument({ number, data, tr, platformLegal, accepted, issuerSigned }: { number: string; data: QuoteData; tr: Translator; platformLegal: string; accepted?: { name: string; at: Date } | null; issuerSigned?: { name: string; at: Date } | null }) {
+export function QuoteDocument({ number, data, tr, accepted, issuerSigned }: { number: string; data: QuoteData; tr: Translator; platformLegal?: string; accepted?: { name: string; at: Date } | null; issuerSigned?: { name: string; at: Date } | null }) {
   const t = quoteTotals(data);
   const money = (n: number) => eur(tr.locale, n);
   const date = (iso: string) => (iso ? tr.date(iso, { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
   const v = (s: string | number | undefined | null) => (s === "" || s === null || s === undefined ? "—" : s);
-  const footer = [tr("Quote issued via SEFIKH"), platformLegal].filter(Boolean).join(" · ");
+  // Le devis est établi au nom et sous l'en-tête de l'artisan, SEFIKH n'étant qu'un outil (CGU art. 5.2).
+  const footer = [data.issuer.company, tr("Quote drawn up with the SEFIKH tool")].filter(Boolean).join(" · ");
   const ref = (i: number) => String(i + 1).padStart(2, "0");
   const installation = { included: tr("included"), not_included: tr("not included"), optional: tr("optional") }[data.installation];
 
@@ -20,8 +21,8 @@ export function QuoteDocument({ number, data, tr, platformLegal, accepted, issue
       {/* En-tête */}
       <header className="flex flex-wrap items-start justify-between gap-6 border-b border-ink pb-5">
         <div>
-          <p className="font-display text-[28px] leading-none tracking-[0.18em]">SEFIKH</p>
-          <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-brass">Search Engine For Interior Know-How</p>
+          <p className="font-display text-[26px] leading-none tracking-[0.04em]">{v(data.issuer.company)}</p>
+          {data.issuer.address && <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-brass">{data.issuer.address}</p>}
         </div>
         <div className="text-right">
           <p className="font-display text-[26px] uppercase leading-none tracking-[0.06em]">{tr("Quote")}</p>

@@ -420,6 +420,10 @@ model Payment {
   invoiceUrl      String?
   // Facture SEFIKH (gabarit du modèle) : numéro séquentiel FAC-AAAA-NNNN attribué à la première consultation.
   invoiceNumber   String?
+  // TVA réellement appliquée par Stripe Tax (centimes) ; null = ancien paiement TTC à 20 %.
+  tax             Int?
+  taxReason       String? // standard_rated | reverse_charge | not_subject_to_tax…
+  customerVat     String? // numéro de TVA saisi au paiement
   periodStart     DateTime?
   periodEnd       DateTime?
   createdAt       DateTime @default(now())

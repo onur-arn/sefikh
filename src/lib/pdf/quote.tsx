@@ -4,16 +4,17 @@ import type { Translator } from "@/i18n/config";
 import { eur, quoteTotals, type QuoteData } from "@/lib/quotes";
 import { C, Meta, Party, Sheet, Table, Totals, clean, s } from "./kit";
 
-export function QuotePdf({ number, data, tr, platformLegal, accepted, issuerSigned }: { number: string; data: QuoteData; tr: Translator; platformLegal: string; accepted?: { name: string; at: Date } | null; issuerSigned?: { name: string; at: Date } | null }) {
+export function QuotePdf({ number, data, tr, accepted, issuerSigned }: { number: string; data: QuoteData; tr: Translator; platformLegal?: string; accepted?: { name: string; at: Date } | null; issuerSigned?: { name: string; at: Date } | null }) {
   const t = quoteTotals(data);
   const money = (n: number) => eur(tr.locale, n);
   const date = (iso: string) => (iso ? tr.date(iso, { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
   const v = (x: string | number | undefined | null) => (x === "" || x === null || x === undefined ? "—" : String(x));
   const installation = { included: tr("included"), not_included: tr("not included"), optional: tr("optional") }[data.installation];
-  const footer = [tr("Quote issued via SEFIKH"), platformLegal, `${tr("Quote no.")} ${number}`].filter(Boolean).join(" · ");
+  // Le devis est établi au nom et sous l'en-tête de l'artisan, SEFIKH n'étant qu'un outil (CGU art. 5.2).
+  const footer = [data.issuer.company, tr("Quote drawn up with the SEFIKH tool"), `${tr("Quote no.")} ${number}`].filter(Boolean).join(" · ");
 
   return (
-    <Sheet title={tr("Quote")} subtitle={tr(data.subtitle) || "—"} footer={footer}>
+    <Sheet title={tr("Quote")} subtitle={tr(data.subtitle) || "—"} footer={footer} brand={{ name: data.issuer.company || "—", baseline: data.issuer.address }}>
       <Meta
         items={[
           [tr("Quote no."), number],

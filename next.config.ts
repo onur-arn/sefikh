@@ -23,7 +23,18 @@ const nextConfig: NextConfig = {
     "/api/invoices/[id]/pdf": ["./src/assets/fonts/**"],
   },
   outputFileTracingExcludes: {
-    "*": ["node_modules/onnxruntime-node/**", "node_modules/onnxruntime-web/**", "node_modules/@huggingface/transformers/**", ".cache/**", "storage/**", "prisma/*.db"],
+    "*": [
+      "node_modules/onnxruntime-node/**", "node_modules/onnxruntime-web/**", "node_modules/@huggingface/transformers/**", ".cache/**", "storage/**", "prisma/*.db",
+      // Allègement des fonctions (Functions Storage) : Prisma tourne avec le moteur natif « library »
+      // (runtime/library.js + libquery_engine) ; les moteurs WebAssembly des autres bases, les versions
+      // edge/react-native et les sourcemaps ne sont jamais chargés (~45 Mo par fonction).
+      "node_modules/@prisma/client/runtime/*.wasm-base64.*",
+      "node_modules/@prisma/client/runtime/*.map",
+      "node_modules/@prisma/client/runtime/{edge,edge-esm,react-native,wasm-compiler-edge,wasm-engine-edge}.*",
+      "node_modules/.prisma/client/query_engine_bg.wasm",
+      // sharp utilise son binaire natif (linux-x64 sur Vercel) ; la version WebAssembly n'est qu'un secours.
+      "node_modules/@img/sharp-wasm32/**",
+    ],
   },
   images: {
     // Photos déjà redimensionnées et converties en WebP à l'envoi (sharp) : pas d'optimisation Vercel

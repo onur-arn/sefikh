@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LAUNCH_DISCOUNT, planName, planPrice, PLANS, type Audience, type PlanId, type Term } from "@/lib/plans";
@@ -26,6 +27,7 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
   const [solo, setSolo] = useState(independent);
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [accepted, setAccepted] = useState(false);
   const router = useRouter();
   const wrongAudience = loggedInRole && loggedInRole !== "ADMIN" && (loggedInRole === "PRO" ? "PRO" : "CLIENT") !== audience;
   // Centimes affichés seulement s'il y en a, et alors toujours sur deux chiffres (119,20 €).
@@ -36,11 +38,13 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
     const price = planPrice(PLANS[id], term, solo) ?? 0;
     if (!loggedInRole) return router.push(`/register?role=${audience === "PRO" ? "pro" : "creative"}&plan=${id}`);
     if (price === 0) return router.push("/dashboard");
+    // Acceptation expresse des CGV et des CGU avant toute souscription (CGV art. 2.3).
+    if (!accepted) return setError("Please accept the terms of sale to subscribe.");
     setBusy(id);
     const res = await fetch("/api/billing/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan: id, term }),
+      body: JSON.stringify({ plan: id, term, acceptTerms: true }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -82,6 +86,20 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
       <p className="mt-4 text-center text-[13px] text-ink-soft">
         <span className="text-brass">{tr("Launch offer")}</span> · {tr("−{percent}% on your first {months} months with monthly billing.", { percent: LAUNCH_DISCOUNT.percent, months: LAUNCH_DISCOUNT.months })}
       </p>
+      <p className="mt-2 text-center text-[12px] text-muted">
+        {tr("Prices include 20% French VAT. Businesses in the EU with a valid VAT number and businesses outside the EU are invoiced excluding VAT.")}
+      </p>
+      {loggedInRole && !wrongAudience && (
+        <label className="mx-auto mt-5 flex max-w-xl items-start justify-center gap-3 text-[13px] text-ink-soft">
+          <input type="checkbox" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); setError(null); }} className="mt-0.5 size-4 shrink-0 accent-ink" />
+          <span>
+            {tr("I have read and accept the")}{" "}
+            <Link href="/legal/sales" target="_blank" className="text-ink underline">{tr("Terms of sale")}</Link>{" "}
+            {tr("and the")}{" "}
+            <Link href="/legal/terms" target="_blank" className="text-ink underline">{tr("Terms of use")}</Link>.
+          </span>
+        </label>
+      )}
       {wrongAudience && <p className="mt-4 text-center text-sm text-muted">{tr("You are logged in with a")}{" "}{loggedInRole === "PRO" ? tr("maker") : tr("creative")} {" "}{tr("account: these plans are shown for information.")}</p>}
       {error && (
         <p role="alert" className="mt-4 text-center text-sm text-danger">

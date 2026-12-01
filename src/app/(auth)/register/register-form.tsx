@@ -48,9 +48,9 @@ export function RegisterForm({ initialRole }: { initialRole: "CLIENT" | "PRO" })
       <label className="flex items-start gap-3 text-[13px] text-muted">
         <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-ink" required />
         <span>
-          {tr("I agree to the")}{" "}
+          {tr("I have read and accept the")}{" "}
           <Link href="/legal/terms" className="text-ink underline" target="_blank">
-            {tr("terms")}</Link>{" "}{tr("and the")}{" "}
+            {tr("Terms of use of the SEFIKH platform")}</Link>{" "}{tr("and the")}{" "}
           <Link href="/legal/privacy" className="text-ink underline" target="_blank">
             {tr("privacy policy")}</Link>
           .

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { billingParty, ensureInvoiceNumber, INVOICE_VAT_RATE, invoiceAmounts, invoicePeriod, seller } from "@/lib/invoices";
+import { billingParty, ensureInvoiceNumber, invoiceAmounts, invoicePeriod, seller } from "@/lib/invoices";
 import { InvoiceDocument } from "@/components/billing/invoice-document";
 import { PdfButtons } from "@/components/ui/pdf-buttons";
 import { getT } from "@/i18n/server";
@@ -45,10 +45,9 @@ export default async function InvoicePage({ params }: PageProps<"/dashboard/bill
           status={payment.status}
           period={invoicePeriod(payment)}
           description={payment.description ?? "SEFIKH subscription"}
-          amounts={invoiceAmounts(payment.amount)}
-          vatRate={INVOICE_VAT_RATE}
-          seller={{ company: s.name, address: s.address, siret: s.siret, vat: s.vat, email: s.email, legal: s.legal }}
-          client={client}
+          amounts={invoiceAmounts(payment)}
+                    seller={{ company: s.name, address: s.address, siret: s.siret, vat: s.vat, email: s.email, legal: s.legal }}
+          client={{ ...client, vat: client.vat || payment.customerVat || "" }}
           simulated={!payment.stripeInvoiceId}
         />
       </div>

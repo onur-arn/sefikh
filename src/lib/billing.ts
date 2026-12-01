@@ -49,10 +49,20 @@ async function ensureLaunchCoupon(s: Stripe) {
   }
 }
 
+/** Montant HT (centimes) d'un prix TTC à 20 % : Stripe Tax y rajoute la TVA, ce qui redonne le TTC affiché en France. */
+export const htCents = (ttcCents: number) => Math.round(ttcCents / 1.2);
+
+/** Code fiscal Stripe : logiciel en ligne (SaaS) à usage professionnel. */
+const SAAS_TAX_CODE = "txcd_10103001";
+
+/** Version des CGV acceptée à la souscription (preuve conservée dans Stripe, CGV art. 2.3). */
+export const CGV_VERSION = "2026-11-30";
+
 /** Les produits/prix Stripe sont créés à la volée (lookup_key stable) : aucune config manuelle du dashboard. */
 const priceCache = new Map<string, string>();
 async function ensureStripePrice(s: Stripe, planId: PlanId, term: Term, independent: boolean) {
-  const lookup = `sefikh_${planId}_${term}_${independent ? "independent" : "standard"}_v2`.toLowerCase();
+  const tax = env.stripeTax;
+  const lookup = `sefikh_${planId}_${term}_${independent ? "independent" : "standard"}_${tax ? "v3_ht" : "v2"}`.toLowerCase();
   const cached = priceCache.get(lookup);
   if (cached) return cached;
   const existing = await s.prices.list({ lookup_keys: [lookup], active: true, limit: 1 });
@@ -61,10 +71,15 @@ async function ensureStripePrice(s: Stripe, planId: PlanId, term: Term, independ
     const plan = PLANS[planId];
     const created = await s.prices.create({
       currency: "eur",
-      unit_amount: priceFor(planId, term, independent),
+      unit_amount: tax ? htCents(priceFor(planId, term, independent)) : priceFor(planId, term, independent),
+      ...(tax ? { tax_behavior: "exclusive" as const } : {}),
       recurring: { interval: term === "ANNUAL" ? "year" : "month" },
       lookup_key: lookup,
-      product_data: { name: `SEFIKH ${plan.audience === "PRO" ? "Business" : "Creative"} — ${plan.name} (${TERM_LABEL[term]})`, metadata: { planId, term } },
+      product_data: {
+        name: `SEFIKH ${plan.audience === "PRO" ? "Business" : "Creative"} — ${plan.name} (${TERM_LABEL[term]})`,
+        metadata: { planId, term },
+        ...(tax ? { tax_code: SAAS_TAX_CODE } : {}),
+      },
       metadata: { planId, term },
     });
     id = created.id;
@@ -118,17 +133,24 @@ export async function startCheckout(
 
   const priceId = await ensureStripePrice(s, planId, term, independent);
 
-  // Changement d'offre sur un abonnement Stripe existant : mise à jour avec prorata.
+  // Changement d'offre sur un abonnement Stripe existant : le client confirme sur une page Stripe qui affiche
+  // le montant au prorata et encaisse la différence (CGV art. 3.4). Offre supérieure : immédiate ;
+  // offre inférieure ou passage de l'annuel au mensuel : à la prochaine échéance. Le site suit le webhook
+  // customer.subscription.updated.
   if (current?.stripeSubscriptionId && current.provider === "stripe") {
     const sub = await s.subscriptions.retrieve(current.stripeSubscriptionId);
-    await s.subscriptions.update(sub.id, {
-      items: [{ id: sub.items.data[0]!.id, price: priceId }],
-      proration_behavior: "create_prorations",
-      cancel_at_period_end: false,
-      metadata: { userId: user.id, planId, term },
+    const item = sub.items.data[0]!;
+    const portal = await s.billingPortal.sessions.create({
+      customer: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
+      configuration: await ensurePlanChangeConfig(s, [item.price.id, priceId]),
+      return_url: `${env.appUrl}/dashboard/billing`,
+      flow_data: {
+        type: "subscription_update_confirm",
+        subscription_update_confirm: { subscription: sub.id, items: [{ id: item.id, price: priceId, quantity: 1 }] },
+        after_completion: { type: "redirect", redirect: { return_url: `${env.appUrl}/checkout/success?changed=1` } },
+      },
     });
-    await applyPlanChange(current.id, user.id, planId, term, amount);
-    return `/checkout/success?changed=1`;
+    return portal.url;
   }
 
   const customer = await ensureCustomer(s, user);
@@ -140,12 +162,16 @@ export async function startCheckout(
     client_reference_id: user.id,
     line_items: [{ price: priceId, quantity: 1 }],
     ...(launch ? { discounts: [{ coupon: launch }] } : { allow_promotion_codes: true }),
-    billing_address_collection: "auto",
+    // TVA (CGV art. 4.1) : adresse obligatoire et numéro de TVA facultatif ; Stripe Tax applique 20 % en France,
+    // l'autoliquidation aux entreprises de l'UE dont le numéro est valide, et facture HT hors UE.
+    ...(env.stripeTax
+      ? { automatic_tax: { enabled: true }, tax_id_collection: { enabled: true }, billing_address_collection: "required" as const }
+      : { billing_address_collection: "auto" as const }),
     customer_update: { address: "auto", name: "auto" },
     // Les moyens de paiement proposés (CB, SEPA, Bancontact, iDEAL…) s'adaptent au pays du client
     // selon la configuration « automatic payment methods » du dashboard Stripe.
-    subscription_data: { metadata: { userId: user.id, planId, term } },
-    metadata: { userId: user.id, planId, term },
+    subscription_data: { metadata: { userId: user.id, planId, term, cgv: CGV_VERSION } },
+    metadata: { userId: user.id, planId, term, cgv: CGV_VERSION },
     success_url: `${env.appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.appUrl}/subscription?canceled=1`,
   });
@@ -153,6 +179,67 @@ export async function startCheckout(
     data: { userId: user.id, plan: planId, term, status: "INCOMPLETE", provider: "stripe", stripeCheckoutId: session.id, amount },
   });
   return session.url!;
+}
+
+/**
+ * Configuration du portail Stripe réservée aux changements d'offre (créée une fois, retrouvée par sa métadonnée).
+ * Elle liste les prix SEFIKH autorisés ; la configuration par défaut, elle, n'autorise ni changement ni résiliation.
+ */
+let planChangeConfigId: string | null = null;
+async function ensurePlanChangeConfig(s: Stripe, priceIds: string[]) {
+  const wanted = await Promise.all(priceIds.map((id) => s.prices.retrieve(id)));
+  if (!planChangeConfigId) {
+    const list = await s.billingPortal.configurations.list({ active: true, limit: 100 });
+    planChangeConfigId = list.data.find((c) => c.metadata?.sefikh === "plan_change")?.id ?? null;
+  }
+  const existing = planChangeConfigId ? await s.billingPortal.configurations.retrieve(planChangeConfigId) : null;
+  const products = new Map<string, Set<string>>();
+  for (const p of existing?.features.subscription_update.products ?? []) products.set(p.product, new Set(p.prices));
+  let changed = !existing;
+  for (const price of wanted) {
+    const product = typeof price.product === "string" ? price.product : price.product.id;
+    const set = products.get(product) ?? new Set<string>();
+    if (!set.has(price.id)) changed = true;
+    products.set(product, set.add(price.id));
+  }
+  if (!changed) return planChangeConfigId!;
+  const features = {
+    subscription_update: {
+      enabled: true,
+      default_allowed_updates: ["price" as const],
+      products: [...products].map(([product, prices]) => ({ product, prices: [...prices] })),
+      proration_behavior: "always_invoice" as const,
+      schedule_at_period_end: { conditions: [{ type: "decreasing_item_amount" as const }, { type: "shortening_interval" as const }] },
+    },
+    subscription_cancel: { enabled: false },
+    payment_method_update: { enabled: true },
+    invoice_history: { enabled: true },
+  };
+  if (existing) await s.billingPortal.configurations.update(existing.id, { features });
+  else
+    planChangeConfigId = (
+      await s.billingPortal.configurations.create({
+        business_profile: { headline: "SEFIKH — changement d'offre" },
+        features,
+        metadata: { sefikh: "plan_change" },
+      })
+    ).id;
+  return planChangeConfigId!;
+}
+
+/**
+ * Aligne l'offre du site sur le prix de l'abonnement Stripe après un changement confirmé sur Stripe.
+ * « changed » : nouvelle offre active ; « scheduled » : offre inférieure programmée à l'échéance.
+ */
+export async function syncPlanFromStripe(sub: Stripe.Subscription): Promise<"changed" | "scheduled" | "unchanged"> {
+  const row = await db.subscription.findUnique({ where: { stripeSubscriptionId: sub.id } });
+  const meta = sub.items.data[0]?.price.metadata as { planId?: PlanId; term?: Term } | undefined;
+  if (row && STATUS_MAP[sub.status] === "ACTIVE" && meta?.planId && meta.term && PLANS[meta.planId] && (meta.planId !== row.plan || meta.term !== row.term)) {
+    const independent = PLANS[meta.planId].audience === "PRO" && (await isIndependent(row.userId));
+    await applyPlanChange(row.id, row.userId, meta.planId, meta.term, priceFor(meta.planId, meta.term, independent));
+    return "changed";
+  }
+  return sub.schedule ? "scheduled" : "unchanged";
 }
 
 async function applyPlanChange(subscriptionId: string, userId: string, planId: PlanId, term: Term, amount: number) {
@@ -308,7 +395,7 @@ export async function expireSimulated(userId: string) {
 // ───────────────────────── Webhooks Stripe ─────────────────────────
 
 type AnyObj = Record<string, unknown>;
-function periodEnd(sub: Stripe.Subscription) {
+export function periodEnd(sub: Stripe.Subscription) {
   // Selon la version d'API, la fin de période est sur l'abonnement ou sur l'item.
   const raw = (sub as unknown as AnyObj).current_period_end ?? (sub.items.data[0] as unknown as AnyObj | undefined)?.current_period_end;
   return typeof raw === "number" ? new Date(raw * 1000) : addMonths(new Date(), 1);
@@ -346,6 +433,12 @@ export async function handleStripeEvent(event: Stripe.Event) {
       const sub = await s.subscriptions.retrieve(subId);
       const { userId, planId, term } = (session.metadata ?? {}) as { userId?: string; planId?: PlanId; term?: Term };
       if (!userId || !planId || !term) break;
+      // Prélèvement SEPA ou virement : l'accès n'est ouvert qu'une fois les fonds encaissés (CGV art. 4.3),
+      // par le webhook invoice.paid ci-dessous.
+      if (session.payment_status === "unpaid") {
+        await db.subscription.updateMany({ where: { stripeCheckoutId: session.id, stripeSubscriptionId: null }, data: { stripeSubscriptionId: sub.id } });
+        break;
+      }
       await activateSubscription({ userId, planId, term, provider: "stripe", stripeSubscriptionId: sub.id, stripeCheckoutId: session.id, currentPeriodEnd: periodEnd(sub) });
       break;
     }
@@ -355,6 +448,7 @@ export async function handleStripeEvent(event: Stripe.Event) {
       const row = await db.subscription.findUnique({ where: { stripeSubscriptionId: sub.id } });
       if (!row) break;
       const status = event.type === "customer.subscription.deleted" ? "CANCELED" : STATUS_MAP[sub.status] ?? row.status;
+      if (status === "ACTIVE") await syncPlanFromStripe(sub);
       await db.subscription.update({
         where: { id: row.id },
         data: {
@@ -379,6 +473,15 @@ export async function handleStripeEvent(event: Stripe.Event) {
       const userId = row?.userId ?? (await db.user.findUnique({ where: { stripeCustomerId: String(inv.customer) } }))?.id;
       if (!userId || !inv.id) break;
       const paid = event.type === "invoice.paid";
+      // TVA calculée par Stripe Tax (absente des anciennes factures TTC à 20 %).
+      const taxes = inv.automatic_tax?.enabled ? (inv.total_taxes ?? []) : null;
+      const taxInfo = taxes
+        ? {
+            tax: taxes.reduce((n, t) => n + t.amount, 0),
+            taxReason: taxes.find((t) => t.taxability_reason !== "standard_rated")?.taxability_reason ?? taxes[0]?.taxability_reason ?? null,
+            customerVat: inv.customer_tax_ids?.[0]?.value ?? null,
+          }
+        : {};
       const payment = await db.payment.upsert({
         where: { stripeInvoiceId: inv.id },
         create: {
@@ -391,11 +494,18 @@ export async function handleStripeEvent(event: Stripe.Event) {
           invoiceUrl: inv.hosted_invoice_url ?? null,
           periodStart: inv.lines.data[0]?.period?.start ? new Date(inv.lines.data[0].period.start * 1000) : null,
           periodEnd: inv.lines.data[0]?.period?.end ? new Date(inv.lines.data[0].period.end * 1000) : null,
+          ...taxInfo,
         },
-        update: { status: paid ? "PAID" : "FAILED", invoiceUrl: inv.hosted_invoice_url ?? null },
+        update: { status: paid ? "PAID" : "FAILED", invoiceUrl: inv.hosted_invoice_url ?? null, ...taxInfo },
       });
       if (paid) {
         await ensureInvoiceNumber(payment);
+        // Premier paiement SEPA / virement encaissé : ouverture de l'accès.
+        if (row?.status === "INCOMPLETE" && subId) {
+          const end = inv.lines.data[0]?.period?.end;
+          await activateSubscription({ userId: row.userId, planId: row.plan as PlanId, term: row.term as Term, provider: "stripe", stripeSubscriptionId: subId, currentPeriodEnd: end ? new Date(end * 1000) : addMonths(new Date(), row.term === "ANNUAL" ? 12 : 1) });
+          break;
+        }
         // Régularisation : l'abonnement repart, et l'accès revient s'il avait été coupé.
         if (row && row.status !== "CANCELED") {
           await db.subscription.update({ where: { id: row.id }, data: { status: "ACTIVE", pastDueSince: null } });

@@ -191,6 +191,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: "Intelligence",
     tagline: "Understand the demand",
     prices: { MONTHLY: 399, ANNUAL: 3990 },
+    independentPrices: { MONTHLY: 239, ANNUAL: 2390 },
     features: [
       "Everything in Visibility",
       "Portfolio of up to 200 pictures",
