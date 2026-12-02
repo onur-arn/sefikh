@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { formatLimit, getPlan } from "@/lib/plans";
 import { PortfolioManager } from "@/components/dashboard/portfolio-manager";
 import { ButtonLink } from "@/components/ui/button";
+import { PhotoShootOffer } from "@/components/marketing/photo-shoot-offer";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,6 +48,7 @@ export default async function PortfolioPage({ searchParams }: PageProps<"/dashbo
         </p>
       )}
       <PortfolioManager initialItems={items} limit={Number.isFinite(limit) ? limit : 9999} />
+      <PhotoShootOffer className="mt-12" />
     </>
   );
 }

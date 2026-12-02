@@ -5,6 +5,7 @@ import { activeSubscription } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { simulatedPayments } from "@/lib/env";
 import { PlanPicker } from "@/components/marketing/plan-picker";
+import { PhotoShootOffer } from "@/components/marketing/photo-shoot-offer";
 import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 
@@ -60,6 +61,8 @@ export default async function PricingPage({ searchParams }: PageProps<"/subscrip
       <div className="mt-10">
         <PlanPicker key={audience} audience={audience} currentPlan={user?.plan ?? null} currentTerm={sub?.term ?? null} loggedInRole={user?.role ?? null} independent={!!company?.independent} />
       </div>
+
+      {audience === "PRO" && <PhotoShootOffer className="mt-10" />}
 
       <p className="folio mt-8">
         {tr("All prices include VAT.")}{" "}
