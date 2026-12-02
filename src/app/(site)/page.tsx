@@ -33,11 +33,14 @@ export default async function HomePage() {
     <>
       {/* ── Ouverture ──────────────────────────────────────── */}
       <section className="relative -mt-[68px] h-dvh overflow-hidden bg-espresso">
-        <IntroSlideshow />
-        <div className="container-x absolute inset-x-0 bottom-16 z-10 text-paper sm:bottom-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-paper/80">{tr("Search Engine For Know-How")}</p>
-          <h1 className="display mt-3 max-w-3xl text-[2.2rem] sm:text-6xl lg:text-[3.4rem]">{tr("Where Ideas Take Shape")}</h1>
-        </div>
+        <IntroSlideshow
+          caption={
+            <>
+              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-paper/80">{tr("Search Engine For Know-How")}</p>
+              <h1 className="display mt-3 max-w-3xl text-[2.2rem] sm:text-6xl lg:text-[3.4rem]">{tr("Where Ideas Take Shape")}</h1>
+            </>
+          }
+        />
         <a href="#site" aria-label={tr("Explore")} className="absolute bottom-14 right-4 z-10 text-paper sm:right-7 lg:right-10">
           <ChevronDown className="size-5 animate-bounce" strokeWidth={1.2} aria-hidden />
         </a>

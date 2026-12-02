@@ -84,7 +84,8 @@ export default async function JournalPage() {
           )}
         </div>
 
-        <div className="mt-16">
+        {/* ancre de la planche « Appels d'offres » de l'accueil */}
+        <div id="rfp" className="mt-16 scroll-mt-28">
           <h3 className="kicker self-start">{tr("Requests for proposal (RFP)")}</h3>
           <div className="mt-5 border border-brass/25 bg-brass-light p-8 sm:p-10">
             <p className="max-w-xl text-[14.5px] leading-relaxed text-ink-soft">{tr("Architects, interior designers or hospitality groups: do you have a call for tenders for artisans and workshops? Send us a message.")}</p>
