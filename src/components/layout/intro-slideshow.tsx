@@ -45,7 +45,7 @@ export function IntroSlideshow({ caption }: { caption: ReactNode }) {
           <span className="block font-mono text-[11px] uppercase tracking-[0.06em] text-paper/80">{tr("SEFIKH Projects")}</span>
           <span className="display mt-3 block max-w-3xl text-[2.2rem] sm:text-6xl lg:text-[3.4rem]">{tr("Calls for tenders")}</span>
           <span className="mt-4 inline-flex items-center gap-2 border-b border-paper/60 pb-1 font-mono text-[11.5px] uppercase tracking-[0.06em] transition-colors group-hover:border-paper">
-            {tr("See the calls for tenders")} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
+            {tr("Submit a call for tenders")} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
           </span>
         </span>
       </Link>
