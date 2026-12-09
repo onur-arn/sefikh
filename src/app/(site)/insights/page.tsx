@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Lock, TrendingUp } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { getPlan } from "@/lib/plans";
+import { canSeeMarketInsights } from "@/lib/access";
 import { currentQuarter, emergingTerms, lastDays, marketKpis, monthlySeries, mostDiscovered, topTerms, type Range } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { BarList, TrendChart } from "@/components/charts/charts";
@@ -31,7 +31,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const period = typeof p === "string" && PERIODS[p] ? p : "quarter";
   const range = PERIODS[period]!.range();
   const user = await getCurrentUser();
-  const full = !!user && getPlan(user.plan).limits.marketInsights;
+  const full = canSeeMarketInsights(user);
 
   const [kpis, terms, series, discovered, emerging, impressions, views] = await Promise.all([
     marketKpis(range),

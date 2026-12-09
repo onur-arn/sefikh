@@ -9,6 +9,11 @@ export function canSeeMakers(user: Viewer) {
   return !!user && (user.role === "ADMIN" || getPlan(user.plan).limits.seeMakers);
 }
 
+/** Tendances complètes (/insights) : offres Intelligence / Studio, et toujours les administrateurs. */
+export function canSeeMarketInsights(user: Viewer) {
+  return !!user && (user.role === "ADMIN" || getPlan(user.plan).limits.marketInsights);
+}
+
 /** Filtre Prisma : un maker n'apparaît que s'il est publié, validé par l'équipe et abonné. */
 export const LISTED_COMPANY = { published: true, reviewStatus: "APPROVED", user: { plan: { in: LISTED_PLAN_IDS as string[] } } };
 
