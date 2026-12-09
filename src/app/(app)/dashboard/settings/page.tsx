@@ -75,7 +75,7 @@ export default async function SettingsPage() {
         <Card className="border-danger/30 p-6 sm:p-8">
           <h2 className="display text-2xl text-danger">{tr("Delete my account")}</h2>
           <p className="mt-1 text-sm text-muted">{tr("This permanently deletes your profile, portfolio, projects, documents and conversations, and cancels any subscription. This cannot be undone.")}</p>
-          <DeleteAccountForm />
+          <DeleteAccountForm email={user.email} />
         </Card>
       </div>
     </>

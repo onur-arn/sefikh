@@ -84,16 +84,19 @@ export function SignOutOthersButton() {
   );
 }
 
-export function DeleteAccountForm() {
+export function DeleteAccountForm({ email }: { email: string }) {
   const tr = useT();
   const [state, onSubmit, pending] = useFormAction(deleteAccountAction);
   return (
     <form onSubmit={onSubmit} className="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-      <Field label={tr("Type \"DELETE\"")}>
-        <Input name="confirm" required autoComplete="off" />
-      </Field>
+      {/* Identifiant caché : le gestionnaire de mots de passe associe le mot de passe à ce compte
+          et le remplit dans le champ mot de passe, jamais dans le champ de confirmation. */}
+      <input type="text" name="username" value={email} autoComplete="username" readOnly hidden />
       <Field label={tr("Password")}>
         <PasswordInput name="password" required autoComplete="current-password" />
+      </Field>
+      <Field label={tr("Type \"DELETE\"")}>
+        <Input name="confirm" required autoComplete="off" autoCapitalize="characters" spellCheck={false} data-1p-ignore data-lpignore="true" data-form-type="other" />
       </Field>
       <Button type="submit" variant="danger" loading={pending}>
         {tr("Delete my account")}</Button>

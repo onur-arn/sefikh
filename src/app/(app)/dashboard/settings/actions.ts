@@ -76,5 +76,5 @@ export async function deleteAccountAction(_: FormState, formData: FormData): Pro
   await Promise.all(keys.map((k) => removeFile(k)));
   await db.user.delete({ where: { id: user.id } });
   (await cookies()).delete("sefikh_session");
-  redirect("/?account=deleted");
+  redirect("/account/deleted");
 }
