@@ -110,7 +110,11 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit();
+                // Entrée lance la recherche ; Maj+Entrée va à la ligne ; ignoré pendant une saisie IME (chinois…).
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void submit();
+                }
               }}
               rows={compact ? 1 : 2}
               maxLength={500}
@@ -139,7 +143,7 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
           <label className="flex h-8 min-w-36 flex-1 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-ink-soft">
             <MapPin className="size-3.5 shrink-0" strokeWidth={1.4} aria-hidden />
             <span className="sr-only">{tr("Location (city or country) — optional")}</span>
-            <input value={near} onChange={(e) => setNear(e.target.value)} placeholder={tr("City or country")} className="w-full min-w-0 bg-transparent uppercase outline-none placeholder:text-ink-soft" />
+            <input value={near} onChange={(e) => setNear(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }} placeholder={tr("City or country")} className="w-full min-w-0 bg-transparent uppercase outline-none placeholder:text-ink-soft" />
           </label>
         </div>
 
