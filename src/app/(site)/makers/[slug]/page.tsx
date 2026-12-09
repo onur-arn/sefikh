@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { COMPANY_KINDS, TAG_KIND_LABEL, type TagKind } from "@/lib/constants";
 import { cosine, fromBytes } from "@/lib/images";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { rateLimit } from "@/lib/rate-limit";
 import { fileUrl, parseList } from "@/lib/utils";
 import { visitorId } from "@/lib/visitor";
@@ -77,7 +77,7 @@ async function LockedMaker() {
       <div className="max-w-md border border-line bg-paper p-10 text-center">
         <Lock className="mx-auto size-7 text-muted" strokeWidth={1.4} />
         <h1 className="display mt-4 text-3xl">{tr("Create an account to continue")}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{tr("Names and contact details are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{tr("Names are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
         <ButtonLink href="/subscription" className="mt-6">
           {tr("Choose your monthly subscription")}
         </ButtonLink>
@@ -114,8 +114,10 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
   ]);
 
   const plan = getPlan(company.user.plan);
-  const viewerPlan = getPlan(user?.plan ?? "CLIENT_FREE");
-  const canSeeContact = isOwner || (user != null && viewerPlan.limits.seeContactDetails);
+  const viewerPlan = { limits: limitsFor(user ?? { plan: "CLIENT_FREE" }) };
+  // Coordonnées jamais communiquées aux clients (évite de récupérer les contacts puis de résilier) :
+  // seuls l'atelier lui-même et l'équipe SEFIKH les voient. Le contact passe par la messagerie.
+  const canSeeContact = isOwner || user?.role === "ADMIN";
   const viewer = { loggedIn: !!user, role: user?.role ?? null, verified: !!user?.emailVerifiedAt, canSave: viewerPlan.limits.savedLibrary };
   const byKind = (k: TagKind) => company.tags.filter((t) => t.tag.kind === k).map((t) => t.tag.name);
   const areas = parseList(company.operationAreas);
@@ -275,7 +277,7 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
           </div>
 
           <div className="mt-8 rounded-none border border-brass/25 bg-brass-light/50 p-6">
-            <p className="text-sm font-semibold text-brass">{tr("Contact details")}</p>
+            <p className="text-sm font-semibold text-brass">{tr("Contact")}</p>
             {canSeeContact ? (
               <ul className="mt-4 space-y-2.5 text-sm">
                 {company.publicEmail && (
@@ -305,15 +307,13 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
               </ul>
             ) : (
               <div className="mt-4">
-                <div className="space-y-2 blur-[3px] select-none" aria-hidden>
-                  <p className="text-sm">{tr("contact@atelier.example")}</p>
-                  <p className="text-sm">+33 0 00 00 00 00</p>
-                </div>
-                <p className="mt-4 flex items-start gap-2 text-[13px] text-muted">
-                  <Lock className="mt-0.5 size-3.5 shrink-0" /> {" "}{tr("Full contact details are available with the Pro plan. You can still send a message.")}</p>
-                <Link href={user ? "/subscription" : "/register"} className="mt-3 inline-block text-[13px] font-medium text-brass-dark underline-offset-4 hover:underline">
-                  {user ? tr("Upgrade to Pro") : tr("Create an account")} →
-                </Link>
+                <p className="flex items-start gap-2 text-[13px] text-muted">
+                  <Lock className="mt-0.5 size-3.5 shrink-0" /> {" "}{tr("To protect our makers, their contact details are not shared. Write to them through SEFIKH messaging.")}</p>
+                {!user && (
+                  <Link href="/register" className="mt-3 inline-block text-[13px] font-medium text-brass-dark underline-offset-4 hover:underline">
+                    {tr("Create an account")} →
+                  </Link>
+                )}
               </div>
             )}
           </div>

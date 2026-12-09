@@ -1592,5 +1592,13 @@
 "Account deleted": "账户已删除",
 "Your account has been deleted.": "您的账户已成功删除。",
 "Back to home": "返回首页",
-"Your account and its data have been permanently removed. Thank you for using SEFIKH.": "您的账户及其数据已被永久删除。感谢您使用 SEFIKH。"
+"Your account and its data have been permanently removed. Thank you for using SEFIKH.": "您的账户及其数据已被永久删除。感谢您使用 SEFIKH。",
+"To protect our makers, their contact details are not shared. Write to them through SEFIKH messaging.": "为保护我们的工匠，其联系方式不予公开。请通过 SEFIKH 私信与其联系。",
+"Names are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.": "工匠名称仅对 Pro 和 Studio 方案开放。选择方案即可发现这些工匠并与其联系。",
+"Unlimited searches, full company profiles, your supplier library and personalised suggestions — from 39 € per month.": "无限搜索、完整企业资料、供应商收藏库和个性化推荐——每月 39 € 起。",
+"Pro gives unlimited searches, full company profiles, direct messaging with automatic translation and your supplier library. Studio adds cloud documents for every project, the full Trends & Insights market data and 3 user accesses for your team.": "Pro 提供无限搜索、完整企业资料、支持自动翻译的私信以及供应商收藏库。Studio 另外提供每个项目的云端文件、完整的趋势与洞察市场数据，以及团队的 3 个用户账号。",
+"Upgrade to see this maker's name and full portfolio, and to write to them.": "升级方案即可查看该工匠的名称和完整作品集，并与其联系。",
+"Availability and direct messaging are available to SEFIKH members.": "档期和私信功能仅对 SEFIKH 会员开放。",
+"Full company profiles": "完整企业资料",
+"Never shown to clients: used by the SEFIKH team only. Account e-mail: {accountEmail}": "绝不向客户显示：仅供 SEFIKH 团队使用。账户邮箱：{accountEmail}"
 }

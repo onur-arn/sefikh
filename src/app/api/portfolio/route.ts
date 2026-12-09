@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { embedImage } from "@/lib/clip";
 import { UPLOAD_LIMITS } from "@/lib/constants";
 import { colorVector, processImage, toBytes, UploadError } from "@/lib/images";
-import { formatLimit, getPlan } from "@/lib/plans";
+import { formatLimit, getPlan, limitsFor } from "@/lib/plans";
 import { rateLimit } from "@/lib/rate-limit";
 import { alertModeration } from "@/lib/moderation";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const rl = rateLimit(`portfolio:${user.id}`, 60, 10 * 60_000);
   if (!rl.ok) return NextResponse.json({ error: "Too many uploads, please wait a moment." }, { status: 429 });
 
-  const limit = getPlan(user.plan).limits.portfolioImages;
+  const limit = limitsFor(user).portfolioImages;
   const count = await db.portfolioImage.count({ where: { companyId: user.company.id } });
   if (count >= limit) return NextResponse.json({ error: `Your plan includes ${formatLimit(limit)} portfolio pictures. Upgrade to add more.`, code: "LIMIT" }, { status: 402 });
 

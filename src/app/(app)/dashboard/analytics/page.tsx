@@ -3,7 +3,7 @@ import { Lock } from "lucide-react";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { companyStats } from "@/lib/stats";
 import { daysFromNow, parseList } from "@/lib/utils";
 import { BarList, ColumnChart } from "@/components/charts/charts";
@@ -20,7 +20,7 @@ export default async function AnalyticsPage() {
   const tr = await getT();
   const user = await requireRole("PRO", "/dashboard/analytics");
   if (!user.company) redirect("/onboarding");
-  if (!getPlan(user.plan).limits.analytics) {
+  if (!limitsFor(user).analytics) {
     return (
       <EmptyState icon={<Lock className="size-8" strokeWidth={1.3} />} title={tr("Visibility analytics")} action={<ButtonLink href="/upgrade">{tr("Upgrade to Pro")}</ButtonLink>}>
         {tr("See how many creatives discover your profile, from which searches, and how your visibility evolves day by day. Included from the Pro business plan.")}</EmptyState>

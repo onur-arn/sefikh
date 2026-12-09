@@ -13,7 +13,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/emails", "E-mails"],
     ["/admin/requests", tr("Contact requests")],
     ["/admin/connexions", "Connexions"],
-    ["/admin/visuel", "Choix du visuel"],
   ] as const;
   return (
     <div className="container-x py-10">

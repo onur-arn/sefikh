@@ -43,7 +43,7 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
     title: "Membership",
     items: [
       ["What is included in the free plan?", "3 searches in total (by project, image or category), AI-powered results and an anonymous preview of matching artisans: craft, city, know-how, availability and a selection of their work."],
-      ["What is the difference between pro and studio?", "Pro gives unlimited searches, full company profiles with contact details, direct messaging with automatic translation and your supplier library. Studio adds cloud documents for every project, the full Trends & Insights market data and 3 user accesses for your team."],
+      ["What is the difference between pro and studio?", "Pro gives unlimited searches, full company profiles, direct messaging with automatic translation and your supplier library. Studio adds cloud documents for every project, the full Trends & Insights market data and 3 user accesses for your team."],
       ["Can I cancel/change my subscription at any time?", "Yes. A cancellation takes effect at the end of the period already paid, provided it is made at least 48 hours before a monthly renewal or one month before an annual renewal. An upgrade applies immediately; a downgrade applies at the end of the current period."],
       ["Is there a free trial for paid plans?", "There is no free trial, but the free plan lets you try the search engine, and our launch offer gives you −20% on your first 2 months with monthly billing."],
       ["What happens when my subscription expires?", "Your account returns to the free plan. For artisans, the profile is no longer shown in search results until a plan is active again."],

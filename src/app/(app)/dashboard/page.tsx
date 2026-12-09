@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Bookmark, Check, Eye, FolderKanban, MessageCircle, Plus, Search, Sparkles } from "lucide-react";
 import { requireUser, type CurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { getPlan, formatLimit, planName } from "@/lib/plans";
+import { getPlan, formatLimit, planName, limitsFor } from "@/lib/plans";
 import { runSearch, searchesUsed } from "@/lib/search";
 import { companyStats } from "@/lib/stats";
 import { parseList } from "@/lib/utils";
@@ -47,7 +47,7 @@ function Stat({ icon: Icon, label, value, hint, href }: { icon: typeof Eye; labe
 
 async function ClientOverview({ user }: { user: CurrentUser }) {
   const tr = await getT();
-  const plan = getPlan(user.plan);
+  const plan = { ...getPlan(user.plan), limits: limitsFor(user) };
   const [profile, projects, saved, unread, used] = await Promise.all([
     db.clientProfile.findUnique({ where: { userId: user.id } }),
     db.project.findMany({ where: { ownerId: user.id }, orderBy: { updatedAt: "desc" }, include: { _count: { select: { conversations: true } } } }),
@@ -155,7 +155,7 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
             <div className="flex-1">
               <p className="display text-3xl">{tr("Go further with Pro")}</p>
               <p className="mt-2 text-sm text-paper/60">
-                {tr("Unlimited searches, full contact details, your supplier library and personalised suggestions — from 39 € per month.")}</p>
+                {tr("Unlimited searches, full company profiles, your supplier library and personalised suggestions — from 39 € per month.")}</p>
             </div>
             <ButtonLink href="/subscription" variant="light">
               {tr("See plans")}{" "}<ArrowRight className="size-4" />
@@ -169,7 +169,7 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
 
 async function ProOverview({ user }: { user: CurrentUser }) {
   const tr = await getT();
-  const plan = getPlan(user.plan);
+  const plan = { ...getPlan(user.plan), limits: limitsFor(user) };
   const company = await db.company.findUnique({ where: { userId: user.id }, include: { _count: { select: { portfolio: true, tags: true } } } });
   if (!company) {
     return (

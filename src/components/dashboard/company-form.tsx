@@ -115,7 +115,7 @@ export function CompanyForm({ company, onboarding, accountEmail, listed }: { com
           <Field label={tr("Country")} required error={e.country}>
             <Input name="country" defaultValue={company.country ?? ""} list="countries" required autoComplete="country-name" />
           </Field>
-          <Field label={tr("Public e-mail")} required hint={tr("Shown to Pro creatives. Account e-mail: {accountEmail}", { accountEmail })} error={e.publicEmail}>
+          <Field label={tr("Public e-mail")} required hint={tr("Never shown to clients: used by the SEFIKH team only. Account e-mail: {accountEmail}", { accountEmail })} error={e.publicEmail}>
             <Input name="publicEmail" type="email" defaultValue={company.publicEmail ?? accountEmail} required />
           </Field>
           <Field label={tr("Contact phone")} required error={e.phone}>

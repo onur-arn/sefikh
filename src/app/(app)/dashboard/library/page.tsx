@@ -3,7 +3,7 @@ import { APPROVED_PHOTO } from "@/lib/access";
 import { Bookmark, Lock } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { MakerCard } from "@/components/makers/maker-card";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LibraryPage() {
   const tr = await getT();
   const user = await requireUser("/dashboard/library");
-  const allowed = getPlan(user.plan).limits.savedLibrary;
+  const allowed = limitsFor(user).savedLibrary;
   const saved = await db.savedCompany.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },

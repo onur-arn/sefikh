@@ -1592,5 +1592,13 @@
 "Account deleted": "Cuenta eliminada",
 "Your account has been deleted.": "Tu cuenta ha sido eliminada.",
 "Back to home": "Volver al inicio",
-"Your account and its data have been permanently removed. Thank you for using SEFIKH.": "Tu cuenta y sus datos se han eliminado de forma definitiva. Gracias por utilizar SEFIKH."
+"Your account and its data have been permanently removed. Thank you for using SEFIKH.": "Tu cuenta y sus datos se han eliminado de forma definitiva. Gracias por utilizar SEFIKH.",
+"To protect our makers, their contact details are not shared. Write to them through SEFIKH messaging.": "Para proteger a nuestros artesanos, sus datos de contacto no se comunican. Escríbeles a través de la mensajería de SEFIKH.",
+"Names are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.": "Los nombres están reservados a los planes Pro y Studio. Elige un plan para descubrir a estos artesanos y escribirles.",
+"Unlimited searches, full company profiles, your supplier library and personalised suggestions — from 39 € per month.": "Búsquedas ilimitadas, fichas completas, tu biblioteca de proveedores y sugerencias personalizadas — desde 39 € al mes.",
+"Pro gives unlimited searches, full company profiles, direct messaging with automatic translation and your supplier library. Studio adds cloud documents for every project, the full Trends & Insights market data and 3 user accesses for your team.": "Pro ofrece búsquedas ilimitadas, fichas completas, mensajería directa con traducción automática y tu biblioteca de proveedores. Studio añade documentos en la nube para cada proyecto, todos los datos de mercado de Trends & Insights y 3 accesos de usuario para tu equipo.",
+"Upgrade to see this maker's name and full portfolio, and to write to them.": "Mejora tu plan para ver el nombre de este artesano y su portfolio completo, y para escribirle.",
+"Availability and direct messaging are available to SEFIKH members.": "La disponibilidad y la mensajería directa están reservadas a los miembros de SEFIKH.",
+"Full company profiles": "Fichas de empresa completas",
+"Never shown to clients: used by the SEFIKH team only. Account e-mail: {accountEmail}": "Nunca se muestra a los clientes: reservado al equipo de SEFIKH. Correo de la cuenta: {accountEmail}"
 }

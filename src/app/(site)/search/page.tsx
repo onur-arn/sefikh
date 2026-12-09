@@ -5,7 +5,7 @@ import { Lock } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { fromBytes } from "@/lib/images";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { findRecentSearch, logSearch, runSearch, searchesUsed, type SearchInput, type SearchMode } from "@/lib/search";
 import { fileUrl, parseList } from "@/lib/utils";
 import { visitorId } from "@/lib/visitor";
@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     return <SearchHome />;
   }
   const who = { userId: user.id, visitorId: vid };
-  const plan = getPlan(user.plan);
+  const plan = { ...getPlan(user.plan), limits: limitsFor(user) };
   // Adresse e-mail à confirmer avant la première recherche.
   if (mustConfirmEmail(user)) return <VerifyGate email={user.email} freeSearches={plan.limits.freeSearches} />;
 
@@ -189,7 +189,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         )}
         {!access && !limited && results.length > 0 && (
           <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
-            <p className="max-w-xl text-[15px] text-ink-soft">{tr("Names and contact details are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
+            <p className="max-w-xl text-[15px] text-ink-soft">{tr("Names are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
             <ButtonLink href="/subscription" size="sm">
               {tr("See plans")}
             </ButtonLink>

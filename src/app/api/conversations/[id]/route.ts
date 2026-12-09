@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canContactMakers, getConversationForUser, markConversationRead, otherUserId } from "@/lib/messaging";
 import { isOnline } from "@/lib/realtime";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { QUOTE_SELECT, wireQuote } from "@/lib/quotes-server";
 
 /** Détail d'une conversation + messages. `?after=<ISO>` pour ne récupérer que les nouveaux (polling). */
@@ -30,7 +30,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
 
   const otherReadAt = side === "client" ? conv.proLastReadAt : conv.clientLastReadAt;
   const otherId = otherUserId(conv, side);
-  const showContact = side === "pro" || getPlan(me.plan).limits.seeContactDetails;
+  // Les coordonnées d'un atelier ne sont jamais transmises aux clients (seulement à l'équipe SEFIKH).
+  const showContact = side === "pro" || me.role === "ADMIN";
 
   return NextResponse.json({
     conversation: after

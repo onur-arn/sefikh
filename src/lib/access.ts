@@ -1,4 +1,4 @@
-import { getPlan, LISTED_PLAN_IDS, type PlanId } from "@/lib/plans";
+import { getPlan, LISTED_PLAN_IDS, type PlanId, limitsFor } from "@/lib/plans";
 
 // Règle d'accès aux makers : sans offre payante, les résultats sont anonymes et le contact impossible.
 // L'anonymisation se fait côté serveur : le nom et le slug ne sont jamais envoyés au navigateur.
@@ -6,12 +6,12 @@ import { getPlan, LISTED_PLAN_IDS, type PlanId } from "@/lib/plans";
 type Viewer = { role: string; plan: string } | null | undefined;
 
 export function canSeeMakers(user: Viewer) {
-  return !!user && (user.role === "ADMIN" || getPlan(user.plan).limits.seeMakers);
+  return !!user && limitsFor(user).seeMakers;
 }
 
 /** Tendances complètes (/insights) : offres Intelligence / Studio, et toujours les administrateurs. */
 export function canSeeMarketInsights(user: Viewer) {
-  return !!user && (user.role === "ADMIN" || getPlan(user.plan).limits.marketInsights);
+  return !!user && limitsFor(user).marketInsights;
 }
 
 /** Filtre Prisma : un maker n'apparaît que s'il est publié, validé par l'équipe et abonné. */

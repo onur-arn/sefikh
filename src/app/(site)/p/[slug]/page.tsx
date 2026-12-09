@@ -73,7 +73,7 @@ export default async function SharedProfilePage({ params }: PageProps<"/p/[slug]
             </div>
           )}
           <div className="mt-10 border border-line bg-paper p-6">
-            <p className="text-[14px] leading-relaxed text-ink-soft">{tr("Contact details, availability and direct messaging are available to SEFIKH members.")}</p>
+            <p className="text-[14px] leading-relaxed text-ink-soft">{tr("Availability and direct messaging are available to SEFIKH members.")}</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <ButtonLink href="/register">
                 {tr("Join SEFIKH")} <ArrowRight className="size-3.5" />

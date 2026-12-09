@@ -515,13 +515,7 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
                   {detail.other.email}
                 </a>
               </li>
-            ) : (
-              detail.side === "client" && (
-                <li className="text-[12px] text-muted">
-                  <Link href="/pricing" className="underline">
-                    {tr("Upgrade to Pro")}</Link>{" "}{tr("to see direct contact details.")}</li>
-              )
-            )}
+            ) : null}
             {detail.other.phone && (
               <li className="flex gap-2">
                 <Phone className="size-4 shrink-0 text-muted" /> {detail.other.phone}

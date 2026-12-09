@@ -5,7 +5,7 @@ import { embedImage } from "@/lib/clip";
 import { UPLOAD_LIMITS } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { colorVector, processImage, toBytes, UploadError } from "@/lib/images";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { rateLimit } from "@/lib/rate-limit";
 import { searchesUsed } from "@/lib/search";
 import { visitorId } from "@/lib/visitor";
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (!rl.ok) return NextResponse.json({ error: "Too many searches, please wait a moment." }, { status: 429 });
 
   // Quota du compte, partagé avec les autres modes.
-  const limit = getPlan(user.plan).limits.freeSearches;
+  const limit = limitsFor(user).freeSearches;
   if (Number.isFinite(limit) && (await searchesUsed(user.id)) >= limit) {
     return NextResponse.json({ error: "You've used your free searches", code: "LIMIT" }, { status: 402 });
   }

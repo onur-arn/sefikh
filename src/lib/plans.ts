@@ -79,7 +79,7 @@ export const PLANS: Record<PlanId, Plan> = {
     highlight: true,
     features: [
       "Unlimited AI-powered searches",
-      "Full company profiles with contact details",
+      "Full company profiles",
       "Unlimited direct messaging with automatic translation",
       "Supplier library & saved makers",
     ],
@@ -269,4 +269,23 @@ export function planName(plan: Plan, tr: ((key: string) => string) & { locale: s
 
 export function formatLimit(n: number) {
   return Number.isFinite(n) ? String(n) : "Unlimited";
+}
+
+/** Limites effectives d'un utilisateur : un administrateur a accès à tout, quelle que soit son offre.
+ *  (searchBoost / featured concernent le classement d'un atelier, pas les droits : laissés à zéro.) */
+export const ADMIN_LIMITS: Plan["limits"] = {
+  freeSearches: UNLIMITED,
+  newConversationsPerMonth: UNLIMITED,
+  portfolioImages: UNLIMITED,
+  seeMakers: true,
+  seeContactDetails: true,
+  savedLibrary: true,
+  marketInsights: true,
+  analytics: true,
+  searchBoost: 0,
+  featured: false,
+};
+
+export function limitsFor(user: { role?: string | null; plan: string }): Plan["limits"] {
+  return user.role === "ADMIN" ? ADMIN_LIMITS : getPlan(user.plan).limits;
 }

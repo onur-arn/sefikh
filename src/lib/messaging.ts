@@ -5,7 +5,7 @@ import { translatorFor } from "@/i18n/server";
 import { sendEmail } from "@/lib/mail";
 import { newMessageTemplate } from "@/lib/mail/templates";
 import { notify } from "@/lib/notifications";
-import { getPlan } from "@/lib/plans";
+import { getPlan, limitsFor } from "@/lib/plans";
 import { isOnline, publish } from "@/lib/realtime";
 import { startOfMonth } from "@/lib/utils";
 
@@ -65,13 +65,13 @@ export class MessagingError extends Error {
 
 /** Un créatif sans offre payante ne peut pas écrire aux makers, même dans une conversation existante. */
 export function canContactMakers(me: { role: string; plan: string }) {
-  return me.role !== "CLIENT" || getPlan(me.plan).limits.newConversationsPerMonth > 0;
+  return me.role !== "CLIENT" || limitsFor(me).newConversationsPerMonth > 0;
 }
 
 /** Vérifie le quota de nouvelles mises en relation (offre gratuite côté créatifs). */
 export async function assertCanStartConversation(me: { id: string; role: string; plan: string }) {
   if (me.role === "PRO") throw new MessagingError("Makers reply to requests; they cannot start new conversations.", 403);
-  const limit = getPlan(me.plan).limits.newConversationsPerMonth;
+  const limit = limitsFor(me).newConversationsPerMonth;
   if (limit === 0) throw new MessagingError("Upgrade to Pro to contact makers.", 402, "LIMIT");
   if (!Number.isFinite(limit)) return;
   const used = await db.conversation.count({ where: { clientId: me.id, createdAt: { gte: startOfMonth() } } });

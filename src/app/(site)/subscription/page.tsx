@@ -44,7 +44,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/subscrip
 
       {sp.canceled && <p className="mx-auto mt-8 max-w-md bg-sand px-4 py-3 text-center text-sm">{tr("Payment cancelled — you have not been charged.")}</p>}
       {(sp.reason === "limit" || sp.reason === "locked") && (
-        <p className="mx-auto mt-8 max-w-md bg-sand px-4 py-3 text-center text-sm">{tr(sp.reason === "limit" ? "You've used your free searches" : "Names and contact details are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
+        <p className="mx-auto mt-8 max-w-md bg-sand px-4 py-3 text-center text-sm">{tr(sp.reason === "limit" ? "You've used your free searches" : "Names are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
       )}
 
       <div className="mt-12 flex gap-6 border-b border-line">
