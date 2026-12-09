@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { FlaskConical, Lock } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { simulatedPayments } from "@/lib/env";
-import { LAUNCH_DISCOUNT, planName, planPrice, PLANS, type PlanId, type Term } from "@/lib/plans";
+import { LAUNCH_DISCOUNT, launchOfferActive, planName, planPrice, PLANS, type PlanId, type Term } from "@/lib/plans";
 import { isIndependent } from "@/lib/billing";
 import { SimulatedCheckoutForm } from "./form";
 import { getT } from "@/i18n/server";
@@ -25,7 +25,8 @@ export default async function SimulateCheckoutPage({ searchParams }: PageProps<"
   const price = planPrice(p, t, p.audience === "PRO" && (await isIndependent(user.id)));
   if (!price) notFound();
   // Offre de lancement : −20 % sur le premier mois d'un abonnement mensuel.
-  const today = t === "MONTHLY" ? (price * (100 - LAUNCH_DISCOUNT.percent)) / 100 : price;
+  const launch = t === "MONTHLY" && launchOfferActive();
+  const today = launch ? (price * (100 - LAUNCH_DISCOUNT.percent)) / 100 : price;
   const name = planName(p, tr);
 
   return (
@@ -39,7 +40,7 @@ export default async function SimulateCheckoutPage({ searchParams }: PageProps<"
             <span>{name} — {t === "ANNUAL" ? tr("Annual billing") : tr("Monthly billing")}</span>
             <span className="font-semibold">{t === "ANNUAL" ? tr("{amount} / year", { amount: tr.money(price * 100) }) : tr("{amount} / month", { amount: tr.money(price * 100) })}</span>
           </div>
-          {t === "MONTHLY" && (
+          {launch && (
             <div className="mt-3 flex justify-between text-sm text-brass">
               <span>{tr("Launch offer")} · −{LAUNCH_DISCOUNT.percent} %</span>
               <span>−{tr.money(Math.round((price - today) * 100))}</span>

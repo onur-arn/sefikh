@@ -7,7 +7,7 @@ import { activateSubscription, BillingError, cancelSubscription, isIndependent, 
 import { db } from "@/lib/db";
 import { ensureInvoiceNumber } from "@/lib/invoices";
 import { simulatedPayments } from "@/lib/env";
-import { LAUNCH_DISCOUNT, planName, PLANS, type PlanId, type Term } from "@/lib/plans";
+import { LAUNCH_DISCOUNT, launchOfferActive, planName, PLANS, type PlanId, type Term } from "@/lib/plans";
 import { getT } from "@/i18n/server";
 
 export async function simulateCheckoutAction(planId: PlanId, term: Term) {
@@ -21,8 +21,9 @@ export async function simulateCheckoutAction(planId: PlanId, term: Term) {
   await activateSubscription({ userId: user.id, planId, term, provider: "simulated", currentPeriodEnd: end });
   const tr = await getT();
   // Offre de lancement : −20 % sur le premier mois d'un abonnement mensuel (le 2e est remisé au renouvellement).
-  const amount = term === "MONTHLY" ? Math.round((full * (100 - LAUNCH_DISCOUNT.percent)) / 100) : full;
-  const description = term === "ANNUAL" ? tr("SEFIKH {plan} — first year (simulated)", { plan: planName(plan, tr) }) : tr("SEFIKH {plan} — first month, launch offer −20% (simulated)", { plan: planName(plan, tr) });
+  const launch = term === "MONTHLY" && launchOfferActive();
+  const amount = launch ? Math.round((full * (100 - LAUNCH_DISCOUNT.percent)) / 100) : full;
+  const description = term === "ANNUAL" ? tr("SEFIKH {plan} — first year (simulated)", { plan: planName(plan, tr) }) : !launch ? tr("SEFIKH {plan} — first month (simulated)", { plan: planName(plan, tr) }) : tr("SEFIKH {plan} — first month, launch offer −20% (simulated)", { plan: planName(plan, tr) });
   await ensureInvoiceNumber(await db.payment.create({ data: { userId: user.id, amount, status: "PAID", description, periodStart: new Date(), periodEnd: end } }));
   redirect("/checkout/success");
 }

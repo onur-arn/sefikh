@@ -7,7 +7,7 @@ import { env, simulatedPayments } from "@/lib/env";
 import { sendEmail } from "@/lib/mail";
 import { paymentFailedTemplate, subscriptionTemplate } from "@/lib/mail/templates";
 import { notify } from "@/lib/notifications";
-import { defaultPlanFor, getPlan, LAUNCH_DISCOUNT, planName, planPrice, PLANS, type PlanId, type Term } from "@/lib/plans";
+import { defaultPlanFor, getPlan, LAUNCH_DISCOUNT, launchOfferActive, planName, planPrice, PLANS, type PlanId, type Term } from "@/lib/plans";
 import { hasListedPlan } from "@/lib/access";
 
 let stripe: Stripe | null = null;
@@ -155,7 +155,7 @@ export async function startCheckout(
 
   const customer = await ensureCustomer(s, user);
   // Offre de lancement sur les abonnements mensuels (Stripe n'accepte pas remise + codes promo ensemble).
-  const launch = term === "MONTHLY" ? await ensureLaunchCoupon(s) : null;
+  const launch = term === "MONTHLY" && launchOfferActive() ? await ensureLaunchCoupon(s) : null;
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     customer,

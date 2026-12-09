@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LAUNCH_DISCOUNT, planName, planPrice, PLANS, type Audience, type PlanId, type Term } from "@/lib/plans";
+import { LAUNCH_DISCOUNT, launchOfferActive, planName, planPrice, PLANS, type Audience, type PlanId, type Term } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
@@ -83,9 +83,11 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
             tr("Legal structure"),
           )}
       </div>
-      <p className="mt-4 text-center text-[13px] text-ink-soft">
-        <span className="text-brass">{tr("Launch offer")}</span> · {tr("−{percent}% on your first {months} months with monthly billing.", { percent: LAUNCH_DISCOUNT.percent, months: LAUNCH_DISCOUNT.months })}
-      </p>
+      {launchOfferActive() && (
+        <p className="mt-4 text-center text-[13px] text-ink-soft">
+          <span className="text-brass">{tr("Launch offer")}</span> · {tr("−{percent}% on your first {months} months with monthly billing, for any subscription taken out until 30 June 2027.", { percent: LAUNCH_DISCOUNT.percent, months: LAUNCH_DISCOUNT.months })}
+        </p>
+      )}
       <p className="mt-2 text-center text-[12px] text-muted">
         {tr("Prices include 20% French VAT. Businesses in the EU with a valid VAT number and businesses outside the EU are invoiced excluding VAT.")}
       </p>
@@ -144,7 +146,9 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
                       ? tr("Free forever")
                       : term === "ANNUAL"
                         ? tr("Billed once a year · equivalent to {price} € / month", { price: euros(Math.round((price / 12) * 100) / 100) })
-                        : tr("{price} € / month for the first {months} months · cancel at any time", { price: euros((monthly * (100 - LAUNCH_DISCOUNT.percent)) / 100), months: LAUNCH_DISCOUNT.months })}
+                        : launchOfferActive()
+                          ? tr("{price} € / month for the first {months} months · cancel at any time", { price: euros((monthly * (100 - LAUNCH_DISCOUNT.percent)) / 100), months: LAUNCH_DISCOUNT.months })
+                          : tr("Cancel at any time")}
                   </p>
                 </div>
                 <button

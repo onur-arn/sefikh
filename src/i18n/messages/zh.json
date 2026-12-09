@@ -1600,5 +1600,9 @@
 "Upgrade to see this maker's name and full portfolio, and to write to them.": "升级方案即可查看该工匠的名称和完整作品集，并与其联系。",
 "Availability and direct messaging are available to SEFIKH members.": "档期和私信功能仅对 SEFIKH 会员开放。",
 "Full company profiles": "完整企业资料",
-"Never shown to clients: used by the SEFIKH team only. Account e-mail: {accountEmail}": "绝不向客户显示：仅供 SEFIKH 团队使用。账户邮箱：{accountEmail}"
+"Never shown to clients: used by the SEFIKH team only. Account e-mail: {accountEmail}": "绝不向客户显示：仅供 SEFIKH 团队使用。账户邮箱：{accountEmail}",
+"−{percent}% on your first {months} months with monthly billing, for any subscription taken out until 30 June 2027.": "按月付费前 {months} 个月享 −{percent}% 优惠，适用于 2027 年 6 月 30 日前订阅的所有方案。",
+"There is no free trial, but the free plan lets you try the search engine, and our launch offer gives you −20% on your first 2 months with monthly billing, for any subscription taken out until 30 June 2027.": "我们不提供免费试用，但免费方案可让您体验搜索引擎；此外，2027 年 6 月 30 日前订阅的按月付费方案，前 2 个月可享 −20% 的上线优惠。",
+"Cancel at any time": "可随时取消",
+"SEFIKH {plan} — first month (simulated)": "SEFIKH {plan} — 首月（模拟）"
 }

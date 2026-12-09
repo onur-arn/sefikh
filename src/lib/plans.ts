@@ -254,8 +254,13 @@ export function isPaid(id: string) {
   return (p.prices.ANNUAL ?? 0) > 0 || (p.prices.MONTHLY ?? 0) > 0;
 }
 
-/** Offre de lancement : remise sur les premiers mois d'un abonnement mensuel. */
-export const LAUNCH_DISCOUNT = { percent: 20, months: 2 } as const;
+/** Offre de lancement : remise sur les premiers mois d'un abonnement mensuel,
+ *  pour toute souscription jusqu'au 30 juin 2027 inclus (heure de Paris). */
+export const LAUNCH_DISCOUNT = { percent: 20, months: 2, endsAt: "2027-07-01T00:00:00+02:00" } as const;
+
+export function launchOfferActive(now: Date = new Date()) {
+  return now < new Date(LAUNCH_DISCOUNT.endsAt);
+}
 
 /** Prix TTC en euros pour une durée, selon le statut (indépendant ou entreprise). */
 export function planPrice(plan: Plan, term: Term, independent = false): number | undefined {
