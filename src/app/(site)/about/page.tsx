@@ -37,7 +37,7 @@ export default async function AboutPage() {
             <h1 className="display text-4xl sm:text-5xl">{tr("A story of curiosity and creation")}</h1>
             <div className="mt-8 max-w-2xl space-y-5 text-[15px] leading-relaxed text-ink-soft">
               {FOUNDER_STORY.map((p) => (
-                <p key={p}>{tr(p)}</p>
+                <p key={p} className="text-justify hyphens-auto">{tr(p)}</p>
               ))}
               <p className="display pt-2 text-2xl italic text-ink">{tr("An adventure born of curiosity, nurtured by encounters and guided by the desire to give shape to ideas.")}</p>
             </div>
