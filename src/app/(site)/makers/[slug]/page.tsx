@@ -110,14 +110,14 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
   const [saved, projects, similar] = await Promise.all([
     user ? db.savedCompany.findUnique({ where: { userId_companyId: { userId: user.id, companyId: company.id } } }) : null,
     user?.role === "CLIENT" ? db.project.findMany({ where: { ownerId: user.id, status: "ACTIVE" }, select: { id: true, title: true }, orderBy: { updatedAt: "desc" } }) : [],
-    similarMakers(company),
+    user?.role === "PRO" ? Promise.resolve([]) : similarMakers(company), // « Vous aimerez peut-être aussi » : pas pour les artisans
   ]);
 
   const plan = getPlan(company.user.plan);
   const viewerPlan = { limits: limitsFor(user ?? { plan: "CLIENT_FREE" }) };
   // Coordonnées jamais communiquées aux clients (évite de récupérer les contacts puis de résilier) :
-  // seuls l'atelier lui-même et l'équipe SEFIKH les voient. Le contact passe par la messagerie.
-  const canSeeContact = isOwner || user?.role === "ADMIN";
+  // seule l'équipe SEFIKH les voit (pas même l'atelier sur son propre aperçu). Le contact passe par la messagerie.
+  const canSeeContact = user?.role === "ADMIN";
   const viewer = { loggedIn: !!user, role: user?.role ?? null, verified: !!user?.emailVerifiedAt, canSave: viewerPlan.limits.savedLibrary };
   const byKind = (k: TagKind) => company.tags.filter((t) => t.tag.kind === k).map((t) => t.tag.name);
   const areas = parseList(company.operationAreas);
@@ -276,6 +276,7 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
             </AccordionItem>
           </div>
 
+          {!isOwner && (
           <div className="mt-8 rounded-none border border-brass/25 bg-brass-light/50 p-6">
             <p className="text-sm font-semibold text-brass">{tr("Contact")}</p>
             {canSeeContact ? (
@@ -317,6 +318,7 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
               </div>
             )}
           </div>
+          )}
         </aside>
 
         <div>
