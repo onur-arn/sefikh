@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { getT } from "@/i18n/server";
 import { embedText } from "@/lib/clip";
-import { VOCABULARY, type TagKind, normalizeKind } from "@/lib/constants";
+import { VOCABULARY, type TagKind, normalizeKind, detectKinds, kindLabel } from "@/lib/constants";
 import { continentOf, detectLocation, distanceKm, findCity, findCountry, type City } from "@/lib/geo";
 import { cosine, fromBytes } from "@/lib/images";
 import { getPlan } from "@/lib/plans";
@@ -133,6 +133,7 @@ export async function runSearch(input: SearchInput) {
   const continent = continentOf(country);
 
   const textEmbedding = input.q ? await embedText(input.q) : null;
+  const wantedKinds = input.q ? detectKinds(input.q) : [];
   const candidates = await loadCandidates();
   const now = new Date();
 
@@ -210,6 +211,13 @@ export async function runSearch(input: SearchInput) {
       parts.push({ w: 0.2, s });
       if (distance != null && distance < 150) reasons.push(distance < 15 ? tr("In {city}", { city: city!.name }) : tr("{km} km from {city}", { km: Math.round(distance), city: city!.name }));
       else if (s >= 0.55) reasons.push(tr("Works in {country}", { country: country ?? "" }));
+    }
+
+    // 5. Type d'artisan évoqué dans la description (« sur mesure », « fabrication », « métiers d'art »…).
+    if (wantedKinds.length && !input.kind) {
+      const hit = wantedKinds.includes(normalizeKind(c.kind));
+      parts.push({ w: 0.2, s: hit ? 1 : 0 });
+      if (hit) reasons.push(tr(kindLabel(c.kind)));
     }
 
     const totalW = parts.reduce((a, p) => a + p.w, 0);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { fileUrl } from "@/lib/utils";
 import { getT } from "@/i18n/server";
+import { kindLabel } from "@/lib/constants";
 
 /** Historique des recherches d'un client (page Recherche sans critère). Les artisans n'en ont pas. */
 export async function SearchHistory({ userId }: { userId: string }) {
@@ -17,7 +18,7 @@ export async function SearchHistory({ userId }: { userId: string }) {
   const seen = new Set<string>();
   const items: { key: string; href: string; label: string; imageKey: string | null; date: Date }[] = [];
   for (const l of logs) {
-    const entry = toEntry(l);
+    const entry = toEntry(l, tr);
     if (!entry || seen.has(entry.href)) continue;
     seen.add(entry.href);
     items.push({ key: l.id, ...entry, date: l.createdAt });
@@ -49,17 +50,21 @@ export async function SearchHistory({ userId }: { userId: string }) {
   );
 }
 
-function toEntry(l: { id: string; mode: string; query: string | null; imageKey: string | null }) {
+function toEntry(l: { id: string; mode: string; query: string | null; imageKey: string | null }, tr: (k: string) => string) {
   if (l.mode === "IMAGE") return l.imageKey ? { href: `/search?image=${l.id}`, label: "", imageKey: l.imageKey } : null;
   if (l.mode === "TEXT") return l.query ? { href: `/search?q=${encodeURIComponent(l.query)}`, label: `“${l.query}”`, imageKey: null } : null;
-  // FILTER : clé = JSON [q, near, areas, skills, materials, techniques, sectors] (voir la page Recherche).
+  // FILTER : clé = JSON [q, near, areas, skills, materials, techniques, sectors, kind?] (voir la page Recherche).
   try {
-    const [q, near, ...lists] = JSON.parse(l.query ?? "") as [string | null, string | null, ...(string[] | undefined)[]];
+    const arr = JSON.parse(l.query ?? "") as unknown[];
+    const [q, near] = arr as [string | null, string | null];
+    const lists = arr.slice(2, 7) as (string[] | undefined)[];
+    const kind = typeof arr[7] === "string" ? arr[7] : null;
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (near) params.set("near", near);
     ["areas", "skills", "materials", "techniques", "sectors"].forEach((k, i) => (lists[i] ?? []).forEach((v) => params.append(k, v)));
-    const words = [q && `“${q}”`, ...lists.flatMap((x) => x ?? []), near].filter(Boolean);
+    if (kind) params.set("kind", kind);
+    const words = [q && `“${q}”`, kind && tr(kindLabel(kind, true)), ...lists.flatMap((x) => x ?? []), near].filter(Boolean);
     return words.length ? { href: `/search?${params}`, label: words.join(" · "), imageKey: null } : null;
   } catch {
     return null;

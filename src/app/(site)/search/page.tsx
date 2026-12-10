@@ -18,6 +18,7 @@ import { anonymize, canSeeMakers, mustConfirmEmail } from "@/lib/access";
 import { VerifyGate } from "@/components/search/verify-gate";
 import { SearchHome } from "@/components/search/search-home";
 import { SearchHistory } from "@/components/search/search-history";
+import { kindLabel } from "@/lib/constants";
 import { getT } from "@/i18n/server";
 import { translateText } from "@/lib/ai";
 
@@ -37,7 +38,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const sp = await searchParams;
   const [user, vid] = await Promise.all([getCurrentUser(), visitorId()]);
   // Page du moteur ouverte à tous ; lancer une recherche est réservé aux comptes (3 recherches gratuites).
-  const asked = ["q", "image", "areas", "skills", "materials", "techniques", "sectors", "near"].some((k) => !!sp[k]);
+  const asked = ["q", "image", "areas", "skills", "materials", "techniques", "sectors", "near", "kind"].some((k) => !!sp[k]);
   if (!user) {
     if (asked) redirect("/register?reason=search");
     return <SearchHome />;
@@ -76,9 +77,9 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   }
 
   // Quota mensuel, tous modes confondus (offre gratuite et visiteurs). Une recherche par image est décomptée au dépôt.
-  const hasCriteria = !!(q || imageSearch || input.areas?.length || input.skills?.length || input.materials?.length || input.techniques?.length || input.sectors?.length || input.near);
+  const hasCriteria = !!(q || imageSearch || input.areas?.length || input.skills?.length || input.materials?.length || input.techniques?.length || input.sectors?.length || input.near || input.kind);
   const mode: SearchMode = imageSearch ? "IMAGE" : q ? "TEXT" : "FILTER";
-  const logKey = mode === "TEXT" ? q! : JSON.stringify([q, input.near, input.areas, input.skills, input.materials, input.techniques, input.sectors]);
+  const logKey = mode === "TEXT" ? q! : JSON.stringify([q, input.near, input.areas, input.skills, input.materials, input.techniques, input.sectors, input.kind ?? null]);
   let limited = false;
   if (hasCriteria && !imageSearch && Number.isFinite(plan.limits.freeSearches)) {
     const already = await findRecentSearch(who, mode, logKey);
@@ -129,6 +130,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const chips = [
     ...detected.tags.map((t) => t.name),
     ...(detected.city ? [detected.city] : detected.country ? [detected.country] : []),
+    ...(input.kind ? [kindLabel(input.kind, true)] : []),
   ];
 
   return (
@@ -160,7 +162,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           </div>
         </div>
         <div className="lg:col-span-5">
-          <SearchPanel compact initial={{ q, near: input.near }} />
+          <SearchPanel compact initial={{ q, near: input.near, kind: input.kind }} />
         </div>
       </div>
 

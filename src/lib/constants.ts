@@ -104,6 +104,23 @@ export function normalizeKind(kind: string | null | undefined): CompanyKind {
   return LEGACY_KINDS[kind ?? ""] ?? "ART";
 }
 
+/**
+ * Mots qui, dans une description de projet, désignent un type d'artisan (FR + EN).
+ * Artisans d'art : métiers d'art. Créateurs : pièces imaginées et fabriquées par eux. Concepteurs : conception + réalisation.
+ * Fabricants : fabrication, production. Créateurs sur mesure : réalisations personnalisées.
+ */
+export const KIND_KEYWORDS: Record<CompanyKind, RegExp> = {
+  ART: /\b(artisans? d['’]art|m[ée]tiers? d['’]art|artisanat d['’]art|art craft\w*|fine[- ]art|craftsmanship)\b/i,
+  CREATOR: /\b(cr[ée]ateurs?(?! sur[- ]mesure)|cr[ée]ations? originales?|pi[èe]ces? uniques?|one[- ]of[- ]a[- ]kind|unique pieces?|artisan creators?|original designs?)\b/i,
+  DESIGNER: /\b(concepteurs?|conception|con[çc]u(e|es|s)? et (r[ée]alis|fabriqu)\w*|designers?|design[- ]and[- ]build|design[- ]build)\b/i,
+  MAKER: /\b(fabricants?|fabrication|fabriqu\w*|manufactur\w*|production|en s[ée]rie|small[- ]batch|industriel\w*|factory|usine)\b/i,
+  BESPOKE: /\b(sur[- ]mesure|bespoke|custom[- ]made|made[- ]to[- ](measure|order)|tailor[- ]made|personnalis\w*|customi[sz]\w*)\b/i,
+};
+
+export function detectKinds(text: string): CompanyKind[] {
+  return COMPANY_KINDS.map((k) => k.value).filter((k) => KIND_KEYWORDS[k].test(text));
+}
+
 /** Libellé anglais (clé de traduction) du type d'un atelier, anciens types compris. */
 export function kindLabel(kind: string | null | undefined, plural = false) {
   const k = COMPANY_KINDS.find((x) => x.value === normalizeKind(kind))!;

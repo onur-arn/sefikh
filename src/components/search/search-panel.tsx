@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ArrowRight, ChevronDown, ImagePlus, MapPin, X } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { AREA_VOCAB, MATERIALS, TECHNIQUES } from "@/lib/constants";
+import { AREA_VOCAB, COMPANY_KINDS, MATERIALS, TECHNIQUES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -16,13 +16,15 @@ const GROUPS = [
 const EXAMPLES = ["Hand-patinated brass kitchen fronts for a villa in Nice", "Tufted leather wall panels for a private cinema"];
 
 /** Recherche unique : texte, image de référence et catégories se combinent librement. */
-export function SearchPanel({ compact = false, initial }: { compact?: boolean; initial?: { q?: string; near?: string } }) {
+export function SearchPanel({ compact = false, initial }: { compact?: boolean; initial?: { q?: string; near?: string; kind?: string } }) {
   const tr = useT();
   const router = useRouter();
   const [q, setQ] = useState(initial?.q ?? "");
   const [near, setNear] = useState(initial?.near ?? "");
   const [picked, setPicked] = useState<Record<string, string[]>>({ areas: [], materials: [], techniques: [] });
   const [showCategories, setShowCategories] = useState(false);
+  const [kind, setKind] = useState<string | null>(initial?.kind ?? null);
+  const [showKinds, setShowKinds] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +56,12 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
 
   async function submit() {
     setError(null);
-    if (!q.trim() && !file && !pickedCount) return setError("Describe your project, add an image or choose a category.");
+    if (!q.trim() && !file && !pickedCount && !kind) return setError("Describe your project, add an image or choose a category.");
     const params = new URLSearchParams();
     if (q.trim()) params.set("q", q.trim());
     if (near.trim()) params.set("near", near.trim());
     for (const [k, vals] of Object.entries(picked)) vals.forEach((v) => params.append(k, v));
+    if (kind) params.set("kind", kind);
 
     if (file) {
       const body = new FormData();
@@ -132,7 +135,23 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
           </button>
           <button
             type="button"
-            onClick={() => setShowCategories((v) => !v)}
+            onClick={() => {
+              setShowKinds((v) => !v);
+              setShowCategories(false);
+            }}
+            aria-expanded={showKinds}
+            className="inline-flex h-8 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-ink-soft hover:text-brass"
+          >
+            {tr("Type of maker")}
+            {kind && <span className="text-brass">1</span>}
+            <ChevronDown className={cn("size-3.5 transition", showKinds && "rotate-180")} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowCategories((v) => !v);
+              setShowKinds(false);
+            }}
             aria-expanded={showCategories}
             className="inline-flex h-8 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-ink-soft hover:text-brass"
           >
@@ -146,6 +165,19 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
             <input value={near} onChange={(e) => setNear(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }} placeholder={tr("City or country")} className="w-full min-w-0 bg-transparent uppercase outline-none placeholder:text-ink-soft" />
           </label>
         </div>
+
+        {showKinds && (
+          <div className="flex flex-wrap gap-1.5 border-t border-line py-3">
+            {COMPANY_KINDS.map((k) => {
+              const on = kind === k.value;
+              return (
+                <button key={k.value} type="button" onClick={() => setKind(on ? null : k.value)} aria-pressed={on} className={cn("border px-2.5 py-1 text-[13px] transition", on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink/50")}>
+                  {tr(k.plural)}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {showCategories && (
           <div className="space-y-3 border-t border-line py-3">
