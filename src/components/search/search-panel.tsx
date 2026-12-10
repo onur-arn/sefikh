@@ -180,7 +180,7 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
       </button>
 
       {!compact && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-col items-start gap-1">
           {EXAMPLES.map((ex) => (
             <button key={ex} type="button" onClick={() => setQ(tr(ex))} className="text-left font-display text-lg italic text-muted hover:text-brass">
               {tr(ex)}
