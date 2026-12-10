@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 
 export type WireAttachment = { id: string; name: string; mime: string; size: number; url: string; width: number | null; height: number | null };
 export type WireQuote = { id: string; number: string; status: string; totalTtc: number; event: "sent" | "accepted" | "declined" };
-export type WireMessage = { id: string; body: string; createdAt: Date | string; mine: boolean; senderName: string; attachments: WireAttachment[]; nonce?: string; quote?: WireQuote | null };
+export type WireMessage = { id: string; body: string; createdAt: Date | string; mine: boolean; senderName: string; colleague?: string | null; attachments: WireAttachment[]; nonce?: string; quote?: WireQuote | null };
 
 export type RealtimeEvent =
   | { type: "message"; conversationId: string; message: WireMessage }

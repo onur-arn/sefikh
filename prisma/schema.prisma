@@ -26,6 +26,9 @@ model User {
   billingCompany   String?
   billingAddress   String?
   billingVat       String?
+  // Équipe (offre Premium) : le titulaire possède l'équipe, les invités en sont membres.
+  ownedTeam        Team?       @relation("TeamOwner")
+  teamMembership   TeamMember?
   locale           String    @default("en")
   // Abonnement courant (dénormalisé pour les contrôles d'accès rapides)
   plan             String    @default("FREE") // voir src/lib/plans.ts
@@ -406,6 +409,8 @@ model Subscription {
   canceledAt           DateTime?
   // Premier paiement refusé non régularisé : l'accès est coupé UNPAID_GRACE_DAYS jours après.
   pastDueSince         DateTime?
+  // Offre Premium : accès utilisateurs achetés en plus des 3 inclus (89 € / mois chacun).
+  extraSeats           Int       @default(0)
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
@@ -522,4 +527,42 @@ model Quote {
 
   @@unique([companyId, number])
   @@index([conversationId])
+}
+
+// ───────────────────────────── Équipes (offre Premium) ─────────────────────────────
+// 3 accès inclus (titulaire compris), puis 89 € / mois par accès supplémentaire (Subscription.extraSeats).
+// Les membres partagent les projets, documents, la bibliothèque et les conversations de l'équipe.
+
+model Team {
+  id        String       @id @default(cuid())
+  ownerId   String       @unique
+  owner     User         @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members   TeamMember[]
+  invites   TeamInvite[]
+  createdAt DateTime     @default(now())
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([teamId])
+}
+
+model TeamInvite {
+  id         String    @id @default(cuid())
+  teamId     String
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  email      String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([teamId])
+  @@index([email])
 }

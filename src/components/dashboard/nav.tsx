@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Bookmark, CreditCard, FileStack, FolderKanban, Images, LayoutGrid, LineChart, MessageCircle, Settings, Store, User } from "lucide-react";
+import { BarChart3, Bookmark, CreditCard, FileStack, FolderKanban, Images, LayoutGrid, LineChart, MessageCircle, Settings, Store, User, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
-export function DashboardNav({ role, planName, insights, analytics }: { role: string; planName: string; insights: boolean; analytics: boolean }) {
+export function DashboardNav({ role, planName, insights, analytics, team }: { role: string; planName: string; insights: boolean; analytics: boolean; team: boolean }) {
   const tr = useT();
   const pathname = usePathname();
   const items =
@@ -27,6 +27,7 @@ export function DashboardNav({ role, planName, insights, analytics }: { role: st
           { href: "/dashboard/library", label: tr("Supplier library"), icon: Bookmark },
           { href: "/dashboard/documents", label: tr("Documents"), icon: FileStack },
           { href: "/messages", label: tr("Messages"), icon: MessageCircle },
+          ...(team ? [{ href: "/dashboard/team", label: tr("My team"), icon: Users }] : []),
           { href: "/dashboard/profile", label: tr("My profile"), icon: User },
           { href: "/insights", label: tr("Market insights"), icon: LineChart, locked: !insights },
           { href: "/dashboard/billing", label: tr("Plan & billing"), icon: CreditCard },

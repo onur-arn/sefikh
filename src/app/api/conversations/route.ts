@@ -74,15 +74,15 @@ export async function POST(request: Request) {
   const company = await db.company.findUnique({ where: { id: companyId }, include: { user: true } });
   if (!company || !company.published || !hasListedPlan(company.user.plan)) return NextResponse.json({ error: "Maker not found." }, { status: 404 });
   if (company.userId === me.id) return NextResponse.json({ error: "You cannot message your own company." }, { status: 400 });
-  const project = projectId ? await db.project.findFirst({ where: { id: projectId, ownerId: me.id } }) : null;
+  const project = projectId ? await db.project.findFirst({ where: { id: projectId, ownerId: me.workspaceId } }) : null;
 
-  let conv = await db.conversation.findFirst({ where: { clientId: me.id, companyId, projectId: project?.id ?? null } });
+  let conv = await db.conversation.findFirst({ where: { clientId: me.workspaceId, companyId, projectId: project?.id ?? null } });
   const isNew = !conv;
   try {
     if (!conv) {
       await assertCanStartConversation(me);
       conv = await db.conversation.create({
-        data: { clientId: me.id, companyId, projectId: project?.id ?? null, subject: project?.title ?? `Enquiry for ${company.name}` },
+        data: { clientId: me.workspaceId, companyId, projectId: project?.id ?? null, subject: project?.title ?? `Enquiry for ${company.name}` },
       });
     }
   } catch (e) {

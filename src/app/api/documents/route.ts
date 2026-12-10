@@ -21,10 +21,10 @@ export async function POST(request: Request) {
   if (!(file instanceof File)) return NextResponse.json({ error: "No file." }, { status: 400 });
   if (file.size > UPLOAD_LIMITS.documentBytes) return NextResponse.json({ error: "File is larger than 15 MB." }, { status: 413 });
 
-  const used = await db.document.aggregate({ where: { ownerId: user.id }, _sum: { size: true } });
+  const used = await db.document.aggregate({ where: { ownerId: user.workspaceId }, _sum: { size: true } });
   if ((used._sum.size ?? 0) + file.size > STORAGE_QUOTA) return NextResponse.json({ error: "Storage quota reached (500 MB)." }, { status: 413 });
 
-  const project = typeof projectId === "string" && projectId ? await db.project.findFirst({ where: { id: projectId, ownerId: user.id } }) : null;
+  const project = typeof projectId === "string" && projectId ? await db.project.findFirst({ where: { id: projectId, ownerId: user.workspaceId } }) : null;
   const name = file.name.replace(/[^\w.\- ()]/g, "_").slice(0, 120) || "document";
   const buf = Buffer.from(await file.arrayBuffer());
   try {
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     } else {
       return NextResponse.json({ error: "Only images and PDF documents are accepted." }, { status: 400 });
     }
-    const doc = await db.document.create({ data: { ownerId: user.id, projectId: project?.id ?? null, key, name, mime, size } });
+    const doc = await db.document.create({ data: { ownerId: user.workspaceId, projectId: project?.id ?? null, key, name, mime, size } });
     return NextResponse.json({ document: doc }, { status: 201 });
   } catch (e) {
     if (e instanceof UploadError) return NextResponse.json({ error: e.message }, { status: 400 });

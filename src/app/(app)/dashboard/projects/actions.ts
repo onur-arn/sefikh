@@ -61,12 +61,12 @@ export async function saveProject(formData: FormData): Promise<ProjectResult> {
 
   let projectId: string;
   if (id) {
-    const existing = await db.project.findFirst({ where: { id, ownerId: user.id } });
+    const existing = await db.project.findFirst({ where: { id, ownerId: user.workspaceId } });
     if (!existing) return { error: "Project not found." };
     await db.project.update({ where: { id }, data });
     projectId = id;
   } else {
-    const p = await db.project.create({ data: { ...data, ownerId: user.id } });
+    const p = await db.project.create({ data: { ...data, ownerId: user.workspaceId } });
     projectId = p.id;
     // La recherche « par projet » alimente aussi les statistiques de marché.
     const { results, detected } = await runSearch(projectQuery(p));
@@ -85,13 +85,13 @@ export async function saveProject(formData: FormData): Promise<ProjectResult> {
 
 export async function setProjectStatus(id: string, status: "ACTIVE" | "ARCHIVED") {
   const user = await requireRole("CLIENT");
-  await db.project.updateMany({ where: { id, ownerId: user.id }, data: { status } });
+  await db.project.updateMany({ where: { id, ownerId: user.workspaceId }, data: { status } });
   revalidatePath("/dashboard", "layout");
 }
 
 export async function deleteProject(id: string) {
   const user = await requireRole("CLIENT");
-  await db.project.deleteMany({ where: { id, ownerId: user.id } });
+  await db.project.deleteMany({ where: { id, ownerId: user.workspaceId } });
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/projects");
 }

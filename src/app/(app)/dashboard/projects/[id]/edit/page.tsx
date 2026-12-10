@@ -15,7 +15,7 @@ export default async function EditProjectPage({ params }: PageProps<"/dashboard/
   const tr = await getT();
   const { id } = await params;
   const user = await requireRole("CLIENT");
-  const p = await db.project.findFirst({ where: { id, ownerId: user.id } });
+  const p = await db.project.findFirst({ where: { id, ownerId: user.workspaceId } });
   if (!p) notFound();
   const s = (v: string | null) => v ?? "";
   return (

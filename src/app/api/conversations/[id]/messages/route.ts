@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { UPLOAD_LIMITS } from "@/lib/constants";
 import { processImage, UploadError } from "@/lib/images";
-import { canContactMakers, getConversationForUser, notifyNewMessage, otherUserId } from "@/lib/messaging";
+import { canContactMakers, clientSideUserIds, getConversationForUser, notifyNewMessage, otherUserId } from "@/lib/messaging";
 import { publish, type WireMessage } from "@/lib/realtime";
 import { rateLimit } from "@/lib/rate-limit";
 import { newKey, putFile } from "@/lib/storage";
@@ -81,13 +81,17 @@ export async function POST(request: Request, ctx: RouteContext<"/api/conversatio
   };
 
   // Diffusion immédiate : au destinataire, et aux autres onglets / appareils de l'expéditeur.
-  const recipientId = otherUserId(conv, side);
-  publish(recipientId, { type: "message", conversationId: id, message: { ...wire, mine: false, nonce: undefined } });
+  // Côté client, une équipe Premium reçoit les réponses à plusieurs ; les collègues de l'expéditeur voient son message de leur côté.
+  const clientSide = await clientSideUserIds(conv.client.id);
+  const recipientIds = side === "pro" ? clientSide : [otherUserId(conv, side)];
+  const colleagues = side === "client" ? clientSide.filter((u) => u !== me.id) : [];
+  publish(recipientIds, { type: "message", conversationId: id, message: { ...wire, mine: false, nonce: undefined } });
+  if (colleagues.length) publish(colleagues, { type: "message", conversationId: id, message: { ...wire, colleague: me.name, nonce: undefined } });
   publish(me.id, { type: "message", conversationId: id, message: wire });
-  publish([recipientId, me.id], { type: "conversations" });
+  publish([...recipientIds, ...colleagues, me.id], { type: "conversations" });
 
-  const recipient = await db.user.findUnique({ where: { id: recipientId } });
-  if (recipient) {
+  const recipients = await db.user.findMany({ where: { id: { in: recipientIds } } });
+  for (const recipient of recipients) {
     await notifyNewMessage({
       conversationId: id,
       senderName: side === "client" ? me.clientProfile?.studioName || me.name : conv.company.name,

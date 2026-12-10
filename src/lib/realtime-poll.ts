@@ -18,9 +18,9 @@ const OVERLAP_MS = 10_000;
  * Les doublons sont sans effet : la messagerie ignore un message dont elle connaît déjà l'identifiant,
  * et un accusé de lecture rejoué ne change rien.
  */
-export async function eventsSince(userId: string, since: Date): Promise<RealtimeEvent[]> {
+export async function eventsSince(userId: string, since: Date, workspaceId: string = userId): Promise<RealtimeEvent[]> {
   const from = new Date(since.getTime() - OVERLAP_MS);
-  const mine = { OR: [{ clientId: userId }, { company: { userId } }] };
+  const mine = { OR: [{ clientId: workspaceId }, { company: { userId } }] };
   const [messages, reads, notifications] = await Promise.all([
     // Les messages de l'utilisateur lui-même arrivent déjà par la réponse à son envoi.
     db.message.findMany({
@@ -32,7 +32,7 @@ export async function eventsSince(userId: string, since: Date): Promise<Realtime
     db.conversation.findMany({
       where: {
         OR: [
-          { clientId: userId, proLastReadAt: { gt: from } },
+          { clientId: workspaceId, proLastReadAt: { gt: from } },
           { company: { userId }, clientLastReadAt: { gt: from } },
         ],
       },
@@ -41,22 +41,27 @@ export async function eventsSince(userId: string, since: Date): Promise<Realtime
     db.notification.count({ where: { userId, createdAt: { gt: from } } }),
   ]);
 
-  const events: RealtimeEvent[] = messages.map((m) => ({
-    type: "message",
+  const events: RealtimeEvent[] = messages.map((m) => {
+    // Message d'un collègue de la même équipe : il est « de notre côté ».
+    const colleague = m.conversation.company.userId !== userId && m.senderId !== m.conversation.company.userId;
+    return {
+    type: "message" as const,
     conversationId: m.conversationId,
     message: {
       id: m.id,
       body: m.body,
       createdAt: m.createdAt,
-      mine: false,
+      mine: colleague,
+      colleague: colleague ? m.sender.name : null,
       senderName: m.sender.name,
       attachments: m.attachments.map((a) => ({ id: a.id, name: a.name, mime: a.mime, size: a.size, url: `/files/${a.key}`, width: a.width, height: a.height })),
       quote: wireQuote(m, m.conversation.company.userId),
     },
-  }));
+  };
+  });
   for (const c of reads) {
     // Accusé de lecture de l'interlocuteur.
-    const at = c.clientId === userId ? c.proLastReadAt : c.clientLastReadAt;
+    const at = c.clientId === workspaceId ? c.proLastReadAt : c.clientLastReadAt;
     if (at) events.push({ type: "read", conversationId: c.id, at: at.toISOString() });
   }
   if (messages.length || notifications) events.push({ type: "conversations" }, { type: "counts" });

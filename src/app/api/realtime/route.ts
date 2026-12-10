@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const now = Date.now();
   const last = Number(request.headers.get("last-event-id") ?? new URL(request.url).searchParams.get("since"));
   // Premier passage : rien à rejouer, on fixe seulement le point de départ.
-  const events = Number.isFinite(last) && last > 0 && last <= now ? await eventsSince(me.id, new Date(last)) : [];
+  const events = Number.isFinite(last) && last > 0 && last <= now ? await eventsSince(me.id, new Date(last), me.workspaceId) : [];
 
   const body = [`retry: ${RETRY_MS}\n\n`, ...events.map((e) => `data: ${JSON.stringify(e)}\n\n`), `id: ${now}\nevent: cursor\ndata: {}\n\n`].join("");
   return new Response(body, {

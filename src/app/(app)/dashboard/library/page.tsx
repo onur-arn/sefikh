@@ -20,7 +20,7 @@ export default async function LibraryPage() {
   const user = await requireUser("/dashboard/library");
   const allowed = limitsFor(user).savedLibrary;
   const saved = await db.savedCompany.findMany({
-    where: { userId: user.id },
+    where: { userId: user.workspaceId },
     orderBy: { createdAt: "desc" },
     include: { company: { include: { portfolio: { where: APPROVED_PHOTO, orderBy: { position: "asc" }, take: 3, select: { key: true, thumbKey: true, width: true, height: true, title: true } } } } },
   });

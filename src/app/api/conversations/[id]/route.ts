@@ -53,7 +53,9 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
       id: m.id,
       body: m.body,
       createdAt: m.createdAt,
-      mine: m.senderId === me.id,
+      // Côté client, un message d'un collègue de l'équipe est aussi « de notre côté ».
+      mine: side === "client" ? m.senderId !== conv.company.userId : m.senderId === me.id,
+      colleague: side === "client" && m.senderId !== conv.company.userId && m.senderId !== me.id ? m.sender.name : null,
       senderName: m.sender.name,
       attachments: m.attachments.map((a) => ({ id: a.id, name: a.name, mime: a.mime, size: a.size, url: `/files/${a.key}`, width: a.width, height: a.height })),
       quote: wireQuote(m, conv.company.userId),

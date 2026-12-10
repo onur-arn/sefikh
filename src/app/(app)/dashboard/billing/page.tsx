@@ -22,6 +22,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BillingPage() {
   const tr = await getT();
   const user = await requireUser("/dashboard/billing");
+  if (user.teamOwner) {
+    return (
+      <>
+        <header className="mb-8">
+          <h1 className="display text-4xl sm:text-5xl">{tr("Plan & billing")}</h1>
+        </header>
+        <Card className="p-6">
+          <p className="text-sm">{tr("Your Premium access is provided by the team of {name}, who manages the subscription and the invoices.", { name: user.teamOwner.name })}</p>
+          <ButtonLink href="/dashboard/team" variant="secondary" className="mt-5">{tr("My team")}</ButtonLink>
+        </Card>
+      </>
+    );
+  }
   await expireSimulated(user.id);
   const [sub, payments, billing] = await Promise.all([activeSubscription(user.id), db.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 120 }), billingParty(user.id)]);
   const plan = getPlan(sub?.plan ?? user.plan);

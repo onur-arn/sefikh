@@ -16,7 +16,7 @@ export default async function ProjectsPage() {
   const tr = await getT();
   const user = await requireRole("CLIENT", "/dashboard/projects");
   const projects = await db.project.findMany({
-    where: { ownerId: user.id },
+    where: { ownerId: user.workspaceId },
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
     include: { _count: { select: { conversations: true, files: true } } },
   });

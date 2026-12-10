@@ -14,6 +14,9 @@ import { MakerCard } from "@/components/makers/maker-card";
 import { PublishToggle } from "@/components/dashboard/publish-toggle";
 import { hasListedPlan } from "@/lib/access";
 import { getT } from "@/i18n/server";
+import { cn } from "@/lib/utils";
+import { pendingInvitesFor } from "@/lib/team";
+import { acceptInviteAction } from "./team/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getT();
@@ -24,10 +27,25 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const tr = await getT();
   const user = await requireUser("/dashboard");
   const sp = await searchParams;
-  const notice = sp.notice === "password-reset" ? tr("Your password has been updated.") : sp.welcome ? tr("Welcome to SEFIKH — your profile is ready.") : null;
+  const NOTICES: Record<string, string> = {
+    "password-reset": tr("Your password has been updated."),
+    "team-joined": tr("You have joined the team. Its projects, documents and conversations are now yours to share."),
+    "invite-invalid": tr("This invitation is no longer valid. Ask the person who invited you to send a new one."),
+    "invite-owner": tr("You already have your own team: remove its members before joining another one."),
+  };
+  const notice = typeof sp.notice === "string" && NOTICES[sp.notice] ? NOTICES[sp.notice] : sp.welcome ? tr("Welcome to SEFIKH — your profile is ready.") : null;
+  // Invitations reçues (une personne invitée qui a créé son compte après coup les retrouve ici).
+  const invites = user.role === "CLIENT" && !user.teamOwner && user.emailVerifiedAt ? await pendingInvitesFor(user.email) : [];
   return (
     <>
-      {notice && <p className="mb-6 rounded-none bg-success/10 px-4 py-3 text-sm text-success">{notice}</p>}
+      {notice && <p className={cn("mb-6 rounded-none px-4 py-3 text-sm", sp.notice?.toString().startsWith("invite-") ? "bg-danger/10 text-danger" : "bg-success/10 text-success")}>{notice}</p>}
+      {invites.map((i) => (
+        <form key={i.id} action={acceptInviteAction} className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-brass/40 bg-brass-light/40 px-4 py-3 text-sm">
+          <input type="hidden" name="id" value={i.id} />
+          <span>{tr("{name} invites you to their team on SEFIKH.", { name: i.team.owner.clientProfile?.studioName || i.team.owner.name })}</span>
+          <button type="submit" className="font-medium underline underline-offset-4">{tr("Join the team")}</button>
+        </form>
+      ))}
       {user.role === "PRO" ? <ProOverview user={user} /> : <ClientOverview user={user} />}
     </>
   );
@@ -50,8 +68,8 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
   const plan = { ...getPlan(user.plan), limits: limitsFor(user) };
   const [profile, projects, saved, unread, used] = await Promise.all([
     db.clientProfile.findUnique({ where: { userId: user.id } }),
-    db.project.findMany({ where: { ownerId: user.id }, orderBy: { updatedAt: "desc" }, include: { _count: { select: { conversations: true } } } }),
-    db.savedCompany.count({ where: { userId: user.id } }),
+    db.project.findMany({ where: { ownerId: user.workspaceId }, orderBy: { updatedAt: "desc" }, include: { _count: { select: { conversations: true } } } }),
+    db.savedCompany.count({ where: { userId: user.workspaceId } }),
     unreadConversationCount(user),
     searchesUsed(user.id),
   ]);

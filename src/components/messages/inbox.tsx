@@ -42,7 +42,7 @@ type ListItem = {
 };
 type AttachmentT = { id: string; name: string; mime: string; size: number; url: string; width: number | null; height: number | null };
 type QuoteCardT = { id: string; number: string; status: string; totalTtc: number; event: "sent" | "accepted" | "declined" };
-type Msg = { id: string; body: string; createdAt: string; mine: boolean; senderName: string; attachments: AttachmentT[]; nonce?: string; pending?: boolean; failed?: boolean; quote?: QuoteCardT | null };
+type Msg = { id: string; body: string; createdAt: string; mine: boolean; colleague?: string | null; senderName: string; attachments: AttachmentT[]; nonce?: string; pending?: boolean; failed?: boolean; quote?: QuoteCardT | null };
 type Detail = {
   id: string;
   side: "client" | "pro";
@@ -443,6 +443,7 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
                 )}
                 <div className={cn("flex", m.mine ? "justify-end" : "justify-start", !grouped && "mt-3")}>
                   <div className={cn("max-w-[85%] sm:max-w-[70%]", m.pending && "opacity-60")}>
+                    {m.colleague && (!grouped || prev?.colleague !== m.colleague) && <p className="mb-1 text-right text-[11px] text-muted">{m.colleague}</p>}
                     {m.attachments.length > 0 && (
                       <div className={cn("mb-1 flex flex-wrap gap-1.5", m.mine && "justify-end")}>
                         {m.attachments.map((a) => (

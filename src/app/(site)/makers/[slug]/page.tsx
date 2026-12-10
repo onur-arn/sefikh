@@ -108,8 +108,8 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
   }
 
   const [saved, projects, similar] = await Promise.all([
-    user ? db.savedCompany.findUnique({ where: { userId_companyId: { userId: user.id, companyId: company.id } } }) : null,
-    user?.role === "CLIENT" ? db.project.findMany({ where: { ownerId: user.id, status: "ACTIVE" }, select: { id: true, title: true }, orderBy: { updatedAt: "desc" } }) : [],
+    user ? db.savedCompany.findUnique({ where: { userId_companyId: { userId: user.workspaceId, companyId: company.id } } }) : null,
+    user?.role === "CLIENT" ? db.project.findMany({ where: { ownerId: user.workspaceId, status: "ACTIVE" }, select: { id: true, title: true }, orderBy: { updatedAt: "desc" } }) : [],
     user?.role === "PRO" ? Promise.resolve([]) : similarMakers(company), // « Vous aimerez peut-être aussi » : pas pour les artisans
   ]);
 

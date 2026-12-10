@@ -25,7 +25,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const { created } = await searchParams;
   const user = await requireRole("CLIENT");
   const p = await db.project.findFirst({
-    where: { id, ownerId: user.id },
+    where: { id, ownerId: user.workspaceId },
     include: {
       files: { orderBy: { createdAt: "desc" } },
       conversations: { orderBy: { lastMessageAt: "desc" }, include: { company: { select: { name: true, slug: true } }, messages: { orderBy: { createdAt: "desc" }, take: 1 } } },

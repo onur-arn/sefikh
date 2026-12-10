@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { randomToken, sha256 } from "./crypto";
+import { TEAM_PLANS } from "@/lib/team-plans";
 
 export const SESSION_COOKIE = "sefikh_session";
 const SESSION_DAYS = 30;
@@ -40,7 +41,7 @@ export const getCurrentUser = cache(async () => {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: sha256(token) },
-    include: { user: { include: { company: { select: { id: true, slug: true, name: true, published: true, logoKey: true } }, clientProfile: { select: { studioName: true } } } } },
+    include: { user: { include: { company: { select: { id: true, slug: true, name: true, published: true, logoKey: true } }, clientProfile: { select: { studioName: true } }, teamMembership: { select: { team: { select: { owner: { select: { id: true, name: true, plan: true, suspendedAt: true } } } } } } } } },
   });
   if (!session || session.expiresAt < new Date() || session.user.suspendedAt) return null;
 
@@ -62,7 +63,12 @@ export const getCurrentUser = cache(async () => {
   if (!session.user.lastSeenAt || now - session.user.lastSeenAt.getTime() > 60_000) {
     await db.user.update({ where: { id: session.user.id }, data: { lastSeenAt: new Date() } }).catch(() => {});
   }
-  return { ...session.user, sessionId: session.id };
+  // Membre d'une équipe Premium : il travaille dans l'espace du titulaire (projets, documents, bibliothèque,
+  // conversations) avec les droits de son offre, tant que le titulaire garde l'offre Premium.
+  const { teamMembership, ...u } = session.user;
+  const owner = teamMembership?.team.owner;
+  const teamOwner = owner && u.role === "CLIENT" && TEAM_PLANS.includes(owner.plan) && !owner.suspendedAt ? { id: owner.id, name: owner.name } : null;
+  return { ...u, plan: teamOwner ? owner!.plan : u.plan, workspaceId: teamOwner?.id ?? u.id, teamOwner, sessionId: session.id };
 });
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;

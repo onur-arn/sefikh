@@ -14,8 +14,8 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/dashbo
   const user = await requireUser("/dashboard/documents");
   const { project } = await searchParams;
   const [docs, projects] = await Promise.all([
-    db.document.findMany({ where: { ownerId: user.id }, orderBy: { createdAt: "desc" }, include: { project: { select: { id: true, title: true } } } }),
-    db.project.findMany({ where: { ownerId: user.id }, select: { id: true, title: true }, orderBy: { updatedAt: "desc" } }),
+    db.document.findMany({ where: { ownerId: user.workspaceId }, orderBy: { createdAt: "desc" }, include: { project: { select: { id: true, title: true } } } }),
+    db.project.findMany({ where: { ownerId: user.workspaceId }, select: { id: true, title: true }, orderBy: { updatedAt: "desc" } }),
   ]);
   const used = docs.reduce((a, d) => a + d.size, 0);
   return (

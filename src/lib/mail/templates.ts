@@ -159,3 +159,21 @@ export function contactAckTemplate(name: string, locale?: string | null) {
     ...layout(tr, { heading: tr("Thank you for reaching out"), intro: [tr("Hello {name}, our team has received your message and will get back to you within 2 business days.", { name })] }),
   };
 }
+
+/** Invitation à rejoindre l'équipe d'un titulaire de l'offre Premium. */
+export function teamInviteTemplate(opts: { inviterName: string; token: string; hasAccount: boolean }, locale?: string | null) {
+  const tr = translatorFor(locale);
+  const url = `${env.appUrl}/team/join?token=${opts.token}`;
+  return {
+    subject: tr("{name} invites you to their SEFIKH team", { name: opts.inviterName }),
+    ...layout(tr, {
+      heading: tr("Join {name} on SEFIKH", { name: opts.inviterName }),
+      intro: [
+        tr("{name} invites you to their team on SEFIKH: you will share their projects, documents, library of makers and conversations, with all the features of the Premium plan.", { name: opts.inviterName }),
+        opts.hasAccount ? tr("Sign in with this e-mail address to accept.") : tr("Create your free account with this e-mail address, confirm it, then open this link again to accept."),
+      ],
+      cta: { label: tr("Accept the invitation"), url },
+      outro: [tr("This invitation is valid for 7 days. If you do not know this person, you can ignore this e-mail.")],
+    }),
+  };
+}

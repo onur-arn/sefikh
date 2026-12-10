@@ -9,15 +9,18 @@ import { getPlan, limitsFor } from "@/lib/plans";
 import { isOnline, publish } from "@/lib/realtime";
 import { startOfMonth } from "@/lib/utils";
 
-type Me = { id: string; role: string; plan: string; company?: { id: string } | null };
+type Me = { id: string; role: string; plan: string; company?: { id: string } | null; workspaceId?: string };
+
+/** Identifiant sous lequel sont rangées les données client (celui du titulaire pour un membre d'équipe). */
+const ws = (me: { id: string; workspaceId?: string }) => me.workspaceId ?? me.id;
 
 /** Conversations dont l'utilisateur est participant (côté client ou côté pro). */
 export function participantWhere(me: Me): Prisma.ConversationWhereInput {
-  return me.company ? { OR: [{ clientId: me.id }, { companyId: me.company.id }] } : { clientId: me.id };
+  return me.company ? { OR: [{ clientId: ws(me) }, { companyId: me.company.id }] } : { clientId: ws(me) };
 }
 
 export function sideOf(me: Me, conv: { clientId: string; companyId: string }) {
-  if (conv.clientId === me.id) return "client" as const;
+  if (conv.clientId === ws(me)) return "client" as const;
   if (me.company && conv.companyId === me.company.id) return "pro" as const;
   return null;
 }
@@ -69,12 +72,12 @@ export function canContactMakers(me: { role: string; plan: string }) {
 }
 
 /** Vérifie le quota de nouvelles mises en relation (offre gratuite côté créatifs). */
-export async function assertCanStartConversation(me: { id: string; role: string; plan: string }) {
+export async function assertCanStartConversation(me: { id: string; role: string; plan: string; workspaceId?: string }) {
   if (me.role === "PRO") throw new MessagingError("Makers reply to requests; they cannot start new conversations.", 403);
   const limit = limitsFor(me).newConversationsPerMonth;
   if (limit === 0) throw new MessagingError("Upgrade to Pro to contact makers.", 402, "LIMIT");
   if (!Number.isFinite(limit)) return;
-  const used = await db.conversation.count({ where: { clientId: me.id, createdAt: { gte: startOfMonth() } } });
+  const used = await db.conversation.count({ where: { clientId: ws(me), createdAt: { gte: startOfMonth() } } });
   if (used >= limit) throw new MessagingError("Upgrade to Pro to contact makers.", 402, "LIMIT");
 }
 
@@ -113,4 +116,10 @@ export async function markConversationRead(me: { id: string }, conv: { id: strin
   publish(otherUserId(conv, side), { type: "read", conversationId: conv.id, at: at.toISOString() });
   publish(me.id, { type: "counts" });
   return at;
+}
+
+/** Personnes côté client d'une conversation : le titulaire et, pour une équipe Premium, ses membres. */
+export async function clientSideUserIds(clientId: string) {
+  const team = await db.team.findUnique({ where: { ownerId: clientId }, select: { members: { select: { userId: true } } } });
+  return [clientId, ...(team?.members.map((m) => m.userId) ?? [])];
 }

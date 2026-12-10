@@ -27,7 +27,7 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[...key]">
       // Justificatif d'immatriculation : l'artisan lui-même et l'équipe SEFIKH.
       allowed = user.role === "ADMIN" || !!(await db.company.findFirst({ where: { legalDocKey: key, userId: user.id }, select: { id: true } }));
     } else if (key.startsWith("documents/")) {
-      allowed = !!(await db.document.findFirst({ where: { key, ownerId: user.id }, select: { id: true } }));
+      allowed = !!(await db.document.findFirst({ where: { key, ownerId: user.workspaceId }, select: { id: true } }));
     }
     if (!allowed) return new NextResponse("Not found", { status: 404 });
   }

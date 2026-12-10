@@ -9,10 +9,10 @@ export async function toggleSaveAction(companyId: string): Promise<{ saved?: boo
   const user = await getCurrentUser();
   if (!user) return { error: "Please log in to save makers." };
   if (!limitsFor(user).savedLibrary) return { error: "The supplier library is part of the Pro plan.", upgrade: true };
-  const key = { userId_companyId: { userId: user.id, companyId } };
+  const key = { userId_companyId: { userId: user.workspaceId, companyId } };
   const existing = await db.savedCompany.findUnique({ where: key });
   if (existing) await db.savedCompany.delete({ where: key });
-  else await db.savedCompany.create({ data: { userId: user.id, companyId } });
+  else await db.savedCompany.create({ data: { userId: user.workspaceId, companyId } });
   revalidatePath("/dashboard/library");
   return { saved: !existing };
 }
