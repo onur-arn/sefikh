@@ -13,7 +13,7 @@ const GROUPS = [
   ["techniques", "Techniques", TECHNIQUES],
 ] as const;
 
-const EXAMPLES = ["Hand-patinated brass kitchen fronts for a villa in Nice", "Tufted leather wall panels for a private cinema", "Backlit onyx vanity for a boutique hotel"];
+const EXAMPLES = ["Hand-patinated brass kitchen fronts for a villa in Nice", "Tufted leather wall panels for a private cinema"];
 
 /** Recherche unique : texte, image de référence et catégories se combinent librement. */
 export function SearchPanel({ compact = false, initial }: { compact?: boolean; initial?: { q?: string; near?: string } }) {
