@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Receipt } from "lucide-react";
 import { BillingDetailsForm } from "@/components/billing/billing-details-form";
+import { LegalDocForm } from "@/components/billing/legal-doc-form";
+import { fileUrl } from "@/lib/utils";
 import { billingParty } from "@/lib/invoices";
 import { requireUser } from "@/lib/auth/session";
 import { activeSubscription, expireSimulated, suspensionDate } from "@/lib/billing";
@@ -23,6 +25,7 @@ export default async function BillingPage() {
   await expireSimulated(user.id);
   const [sub, payments, billing] = await Promise.all([activeSubscription(user.id), db.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 120 }), billingParty(user.id)]);
   const plan = getPlan(sub?.plan ?? user.plan);
+  const legal = user.role === "PRO" && user.company ? await db.company.findUnique({ where: { id: user.company.id }, select: { independent: true, legalDocKey: true, legalDocName: true, legalDocAt: true } }) : null;
   const inCommitment = !!sub?.commitmentEndsAt && sub.commitmentEndsAt > new Date();
   // Paiement refusé : date de coupure (7 jours), ou accès déjà coupé.
   const unpaid = sub?.status === "PAST_DUE" && sub.pastDueSince ? { suspended: user.plan !== sub.plan, on: suspensionDate(sub.pastDueSince) } : null;
@@ -128,11 +131,26 @@ export default async function BillingPage() {
 
       <section className="mt-10">
         <h2 className="display text-3xl">{tr("Billing details")}</h2>
-        <p className="mt-1 text-sm text-muted">{tr("Printed on your invoices. Left empty, the details of your profile are used.")}</p>
+        <p className="mt-1 text-sm text-muted">{tr("The company name, address and SIRET / VAT number printed on your SEFIKH invoices. If you leave them empty, we use the details of your profile.")}</p>
         <div className="mt-5">
           <BillingDetailsForm initial={{ company: billing.company, address: billing.address, vat: billing.vat }} />
         </div>
       </section>
+
+      {legal && (
+        <section className="mt-10">
+          <h2 className="display text-3xl">{legal.independent ? tr("SIRENE notice (INSEE) or RNE extract") : tr("Kbis extract")}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            {legal.independent
+              ? tr("For sole traders and micro-entrepreneurs: your SIRENE registration notice (INSEE) or your extract from the National Business Register (RNE), less than 3 months old.")
+              : tr("For companies (SARL, SAS…): your Kbis extract, less than 3 months old.")}{" "}
+            {tr("The document is only visible to the SEFIKH team.")}
+          </p>
+          <div className="mt-5">
+            <LegalDocForm current={legal.legalDocKey ? { name: legal.legalDocName ?? "document", url: fileUrl(legal.legalDocKey)!, date: tr.date(legal.legalDocAt!) } : null} />
+          </div>
+        </section>
+      )}
     </>
   );
 }

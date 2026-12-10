@@ -23,6 +23,9 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[...key]">
     let allowed = false;
     if (key.startsWith("attachments/")) {
       allowed = !!(await db.attachment.findFirst({ where: { key, message: { conversation: participantWhere(user) } }, select: { id: true } }));
+    } else if (key.startsWith("legal/")) {
+      // Justificatif d'immatriculation : l'artisan lui-même et l'équipe SEFIKH.
+      allowed = user.role === "ADMIN" || !!(await db.company.findFirst({ where: { legalDocKey: key, userId: user.id }, select: { id: true } }));
     } else if (key.startsWith("documents/")) {
       allowed = !!(await db.document.findFirst({ where: { key, ownerId: user.id }, select: { id: true } }));
     }

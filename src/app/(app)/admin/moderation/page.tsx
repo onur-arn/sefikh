@@ -38,6 +38,12 @@ export default async function ModerationPage() {
                   </div>
                   <p className="mt-1 text-[13px] text-muted">
                     {c.user.email} · {[c.city, c.country].filter(Boolean).join(", ")} · {c.phone}
+                    {" · "}
+                    {c.legalDocKey ? (
+                      <a href={fileUrl(c.legalDocKey)!} target="_blank" rel="noopener" className="underline underline-offset-2">{c.independent ? tr("SIRENE notice (INSEE) or RNE extract") : tr("Kbis extract")}</a>
+                    ) : (
+                      <span className="text-danger">{tr("No registration document")}</span>
+                    )}
                   </p>
                   {c.tagline && <p className="mt-3 text-[14px] italic">{c.tagline}</p>}
                   {c.about && <p className="mt-2 line-clamp-4 max-w-3xl text-[13.5px] text-ink-soft">{c.about}</p>}

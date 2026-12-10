@@ -136,6 +136,10 @@ model Company {
   verified           Boolean   @default(false)
   published          Boolean   @default(false)
   independent        Boolean   @default(false) // artisan indépendant (tarifs réduits) ou entreprise
+  // Justificatif d'immatriculation (CGV) : SIRENE/INSEE ou RNE pour un indépendant, Kbis pour une société. Fichier privé (legal/).
+  legalDocKey        String?
+  legalDocName       String?
+  legalDocAt         DateTime?
   // Modération (v2) : un nouveau profil reste PENDING jusqu'à validation par l'équipe (sous 72 h).
   reviewStatus       String    @default("APPROVED") // PENDING | APPROVED | REJECTED
   reviewNote         String?

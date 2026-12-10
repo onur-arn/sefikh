@@ -909,7 +909,6 @@
 "Price locked for 12 months": "价格锁定 12 个月",
 "Prices include 20% French VAT. Businesses in the EU with a valid VAT number and businesses outside the EU are invoiced excluding VAT.": "价格含 20% 法国增值税。持有有效增值税号的欧盟企业及欧盟以外的企业按不含税价格开票。",
 "Print": "打印",
-"Printed on your invoices. Left empty, the details of your profile are used.": "将打印在您的发票上。留空则使用您的资料信息。",
 "Privacy": "隐私",
 "Privacy Policy": "隐私政策",
 "Privacy policy": "隐私政策",
@@ -1631,5 +1630,15 @@
 "Automatic translation": "自动翻译",
 "What the creative industry is searching for, in real time on SEFIKH.": "创意行业正在寻找什么——SEFIKH 实时呈现。",
 "Architects, interior designers and other creatives: explore for free, then move to our Atelier or Premium plans to source, save and contact our artisans.": "建筑师、室内设计师及其他创意人士：免费探索，再升级至 Atelier 或 Premium 方案，寻找、收藏并联系我们的工匠。",
-"Artisans, workshops and manufacturers: a complete professional profile, visible to the creatives looking for your know-how.": "工匠、工坊与制造商：完整的专业资料，展示给正在寻找您手艺的创意人士。"
+"Artisans, workshops and manufacturers: a complete professional profile, visible to the creatives looking for your know-how.": "工匠、工坊与制造商：完整的专业资料，展示给正在寻找您手艺的创意人士。",
+"The company name, address and SIRET / VAT number printed on your SEFIKH invoices. If you leave them empty, we use the details of your profile.": "打印在您 SEFIKH 发票上的公司名称、地址及 SIRET / 增值税号。如留空，将使用您资料中的信息。",
+"SIRENE notice (INSEE) or RNE extract": "SIRENE 登记通知（INSEE）或 RNE 摘录",
+"Kbis extract": "Kbis 摘录",
+"For sole traders and micro-entrepreneurs: your SIRENE registration notice (INSEE) or your extract from the National Business Register (RNE), less than 3 months old.": "适用于个体企业和微型企业：3 个月内的 SIRENE 登记通知（INSEE）或全国企业登记册（RNE）摘录。",
+"For companies (SARL, SAS…): your Kbis extract, less than 3 months old.": "适用于公司（SARL、SAS…）：3 个月内的 Kbis 摘录。",
+"The document is only visible to the SEFIKH team.": "该文件仅对 SEFIKH 团队可见。",
+"Replace the document": "替换文件",
+"Upload the document": "上传文件",
+"Upload failed. Please try again.": "上传失败，请重试。",
+"No registration document": "未提供登记证明"
 }

@@ -909,7 +909,6 @@
 "Price locked for 12 months": "Precio bloqueado durante 12 meses",
 "Prices include 20% French VAT. Businesses in the EU with a valid VAT number and businesses outside the EU are invoiced excluding VAT.": "Precios con el IVA francés del 20 % incluido. Las empresas de la UE con un número de IVA válido y las empresas de fuera de la UE se facturan sin IVA.",
 "Print": "Imprimir",
-"Printed on your invoices. Left empty, the details of your profile are used.": "Se imprimen en tus facturas. Si se dejan vacíos, se usan los datos de tu perfil.",
 "Privacy": "Privacidad",
 "Privacy Policy": "Política de privacidad",
 "Privacy policy": "Política de privacidad",
@@ -1631,5 +1630,15 @@
 "Automatic translation": "Traducción automática",
 "What the creative industry is searching for, in real time on SEFIKH.": "Lo que busca la industria creativa, en tiempo real en SEFIKH.",
 "Architects, interior designers and other creatives: explore for free, then move to our Atelier or Premium plans to source, save and contact our artisans.": "Arquitectos, interioristas y otros creativos: exploren gratis y luego pasen a nuestros planes Atelier o Premium para encontrar, guardar y contactar a nuestros artesanos.",
-"Artisans, workshops and manufacturers: a complete professional profile, visible to the creatives looking for your know-how.": "Artesanos, talleres y fabricantes: un perfil profesional completo, visible para los creativos que buscan su saber hacer."
+"Artisans, workshops and manufacturers: a complete professional profile, visible to the creatives looking for your know-how.": "Artesanos, talleres y fabricantes: un perfil profesional completo, visible para los creativos que buscan su saber hacer.",
+"The company name, address and SIRET / VAT number printed on your SEFIKH invoices. If you leave them empty, we use the details of your profile.": "Razón social, dirección y número SIRET / IVA impresos en sus facturas de SEFIKH. Si los deja vacíos, usamos los datos de su perfil.",
+"SIRENE notice (INSEE) or RNE extract": "Aviso SIRENE (INSEE) o extracto RNE",
+"Kbis extract": "Extracto Kbis",
+"For sole traders and micro-entrepreneurs: your SIRENE registration notice (INSEE) or your extract from the National Business Register (RNE), less than 3 months old.": "Para empresarios individuales y microempresas: su aviso de situación SIRENE (INSEE) o su extracto del Registro nacional de empresas (RNE), de menos de 3 meses.",
+"For companies (SARL, SAS…): your Kbis extract, less than 3 months old.": "Para sociedades (SARL, SAS…): su extracto Kbis de menos de 3 meses.",
+"The document is only visible to the SEFIKH team.": "El documento solo es visible para el equipo de SEFIKH.",
+"Replace the document": "Sustituir el documento",
+"Upload the document": "Subir el documento",
+"Upload failed. Please try again.": "Error al subir. Inténtelo de nuevo.",
+"No registration document": "Sin justificante de registro"
 }
