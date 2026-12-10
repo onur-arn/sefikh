@@ -159,7 +159,7 @@ export function MakerCard({ maker, priority, source, className }: { maker: Maker
           </span>
         </div>
         {!maker.anonymous && <p className="mt-0.5 line-clamp-2 text-[14px] text-muted">{tagline ?? tr(kind)}</p>}
-        {canTranslate && <TranslateButton state={translation} className="relative z-10 mt-1 text-muted" />}
+        {canTranslate && <TranslateButton state={translation} sourceText={maker.tagline} className="relative z-10 mt-1 text-muted" />}
         <dl className="folio mt-2 space-y-0.5">
           <div className="flex gap-2">
             <dt className="sr-only">{tr("Location")}</dt>

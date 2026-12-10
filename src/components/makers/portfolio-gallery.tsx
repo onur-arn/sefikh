@@ -99,7 +99,7 @@ function ProjectTexts({ item }: { item: GalleryItem }) {
       <h3 className="display mt-3 text-3xl">{title ?? item.projectName}</h3>
       {item.projectName && item.title && <p className="mt-1 text-sm text-paper/60">{item.projectName}</p>}
       {description && <p className="mt-5 leading-relaxed text-paper/80">{description}</p>}
-      {(item.title || item.description) && <TranslateButton state={state} className="mt-3 text-paper" />}
+      {(item.title || item.description) && <TranslateButton state={state} sourceText={[item.title, item.description].filter(Boolean).join(". ")} className="mt-3 text-paper" />}
     </>
   );
 }

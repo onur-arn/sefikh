@@ -743,7 +743,7 @@ function MessageBody({ message }: { message: Msg }) {
   return (
     <>
       <div className={cn("whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed", message.mine ? "rounded-br-md bg-ink text-paper" : "rounded-bl-md border border-line bg-paper")}>{state.translated?.body ?? message.body}</div>
-      {!message.mine && <TranslateButton state={state} className="mt-1 text-muted" />}
+      {!message.mine && <TranslateButton state={state} sourceText={message.body} className="mt-1 text-muted" />}
     </>
   );
 }

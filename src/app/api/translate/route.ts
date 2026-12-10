@@ -41,7 +41,9 @@ export async function POST(request: Request) {
   const target = await getLocale();
   try {
     const entries = await Promise.all(Object.entries(fields).map(async ([k, v]) => [k, v ? await translateText(v, target) : null] as const));
-    return NextResponse.json({ fields: Object.fromEntries(entries) });
+    // Rien n'a changé : le texte était déjà dans la langue demandée.
+    const same = entries.every(([k, v]) => (v ?? "").trim() === (fields![k] ?? "").trim());
+    return NextResponse.json({ fields: Object.fromEntries(entries), same });
   } catch (e) {
     if (!(e instanceof TranslationUnavailable)) console.error("[translate]", e);
     return NextResponse.json({ error: "Automatic translation is unavailable for now." }, { status: 503 });

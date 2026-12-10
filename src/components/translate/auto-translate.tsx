@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { guessLanguage } from "@/lib/lang-guess";
 
 type Kind = "company" | "portfolio" | "message";
 type Fields = Record<string, string | null>;
@@ -14,6 +15,7 @@ export function useAutoTranslate(kind: Kind, id: string) {
   const [showing, setShowing] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [same, setSame] = useState(false);
 
   async function toggle() {
     setError(null);
@@ -24,21 +26,26 @@ export function useAutoTranslate(kind: Kind, id: string) {
     const data = await res?.json().catch(() => null);
     setPending(false);
     if (!res?.ok || !data?.fields) return setError(data?.error ?? "Automatic translation is unavailable for now.");
+    if (data.same) return setSame(true); // le texte était déjà dans la langue du visiteur
     setFields(data.fields);
     setShowing(true);
   }
 
-  return { translated: showing ? fields : null, showing, pending, error, toggle };
+  return { translated: showing ? fields : null, showing, pending, error, same, toggle };
 }
 
-export function TranslateButton({ state, className }: { state: ReturnType<typeof useAutoTranslate>; className?: string }) {
+/** `sourceText` : texte d'origine ; le bouton est masqué s'il est déjà dans la langue du visiteur. */
+export function TranslateButton({ state, className, sourceText }: { state: ReturnType<typeof useAutoTranslate>; className?: string; sourceText?: string | null }) {
   const tr = useT();
+  if (!state.showing && sourceText != null && guessLanguage(sourceText) === tr.locale) return null;
+  if (state.same) return <span className={cn("text-[12px] opacity-60", className)}>{tr("This text is already in your language.")}</span>;
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-2 text-[12px]", className)}>
       <button type="button" onClick={state.toggle} disabled={state.pending} className="inline-flex items-center gap-1.5 underline-offset-2 opacity-70 transition hover:underline hover:opacity-100 disabled:opacity-50">
         {state.pending ? <Loader2 className="size-3.5 animate-spin" /> : <Languages className="size-3.5" />}
         {state.showing ? tr("Show original") : tr("Translate automatically")}
       </button>
+      {state.showing && <span className="opacity-60">· {tr("Automatic translation")}</span>}
       {state.error && <span role="alert" className="text-danger">{tr(state.error)}</span>}
     </span>
   );
@@ -55,7 +62,7 @@ export function AutoTranslate({ kind, id, field, text, className, paragraphClass
           {para}
         </p>
       ))}
-      <TranslateButton state={state} className="mt-2" />
+      <TranslateButton state={state} sourceText={text} className="mt-2" />
     </div>
   );
 }
