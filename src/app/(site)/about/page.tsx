@@ -68,9 +68,9 @@ export default async function AboutPage() {
       <section className="container-x py-16 sm:py-24">
         <div className="grid border-t border-ink/70 md:grid-cols-3">
           {[
-            [tr("Our mission"), tr("Give architects, interior designers and hoteliers a professional sourcing tool to identify the right skills, materials and makers — anywhere in the world.")],
-            [tr("Our promise to makers"), tr("A business profile that does justice to your craft and qualified requests with clear briefs.")],
-            [tr("How we work"), tr("An AI search engine that understands materials, techniques and images — and a team that curates the platform by hand.")],
+            [tr("Our mission"), tr("Bring creative professionals and makers together around a shared goal: showcasing know-how, making it easier to discover and opening up new possibilities for every project.")],
+            [tr("Our promise"), tr("Give creatives simplified access to specialised know-how and skills, and give makers a showcase to highlight their work and increase their visibility among professionals.")],
+            [tr("Our method"), tr("Combine intelligent search, based on materials, techniques and know-how, with a human approach to make every search more relevant.")],
           ].map(([t, d], i) => (
             <div key={t} className={i ? "border-t border-line py-8 md:border-l md:border-t-0 md:pl-8" : "py-8 md:pr-8"}>
               <p className="folio !text-brass">{["i", "ii", "iii"][i]}</p>
