@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/ui/misc";
 import { anonymize, canSeeMakers, mustConfirmEmail } from "@/lib/access";
 import { VerifyGate } from "@/components/search/verify-gate";
 import { SearchHome } from "@/components/search/search-home";
+import { SearchHistory } from "@/components/search/search-history";
 import { getT } from "@/i18n/server";
 import { translateText } from "@/lib/ai";
 
@@ -84,6 +85,16 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     if (!already && (await searchesUsed(user.id)) >= plan.limits.freeSearches) limited = true;
   }
 
+  // Sans critère : la barre de recherche, puis l'historique des recherches du client (rien pour un artisan).
+  if (!hasCriteria) {
+    return (
+      <div className="container-x pb-24 pt-8">
+        <SearchHome embedded />
+        {user.role !== "PRO" && <SearchHistory userId={user.id} />}
+      </div>
+    );
+  }
+
   // La recherche comprend l'anglais et le français ; les autres langues passent par la traduction automatique.
   if (q && !["en", "fr"].includes(tr.locale)) input.q = await translateText(q, "en").catch(() => q);
 
@@ -122,8 +133,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <div className="container-x pb-24 pt-8">
-      {!hasCriteria && <SearchHome embedded />}
-      <div className={hasCriteria ? "grid gap-8 lg:grid-cols-12 lg:items-end" : "hidden"}>
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <p className="folio flex flex-wrap items-center gap-3">
             {imageSearch ? tr("Visual search") : q ? tr("Project search") : tr("Explore expertise")}
@@ -155,7 +165,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       </div>
 
       <div className="mt-10">
-        {!hasCriteria && <h2 className="display mb-6 text-3xl sm:text-4xl">{tr("{length} makers, workshops and manufacturers", { length: results.length })}</h2>}
         <FilterBar locked={!access} />
         <div className="flex justify-end pt-3">
           <SortSelect />
