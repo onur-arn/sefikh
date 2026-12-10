@@ -163,6 +163,19 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
           </div>
         )
       )}
+      {user.plan === "CLIENT_PRO" && (
+        // Offre Atelier : proposer Premium, version axée sur l'équipe.
+        <div className="rounded-none grain flex flex-col items-start gap-5 overflow-hidden bg-espresso p-8 text-paper sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <p className="display text-3xl">{tr("Go further and invite your team")}</p>
+            <p className="mt-2 text-sm text-paper/60">
+              {tr("3 user accesses included, cloud documents for every project and the Trends & Insights market data.")}</p>
+          </div>
+          <ButtonLink href="/subscription?for=creative" variant="light">
+            {tr("Upgrade to {plan}", { plan: planName(getPlan("CLIENT_STUDIO"), tr) })}{" "}<ArrowRight className="size-4" />
+          </ButtonLink>
+        </div>
+      )}
     </div>
   );
 }
