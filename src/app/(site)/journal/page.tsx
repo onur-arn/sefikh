@@ -12,7 +12,7 @@ import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getT();
-  return { title: tr("Journal"), description: tr("An evolving view of what the creative industry is looking for, shaped by real-time activity on SEFIKH.") };
+  return { title: tr("Journal"), description: tr("What the creative industry is searching for, in real time on SEFIKH.") };
 }
 
 /** Projets réalisés : les réalisations nommées (projet renseigné) des ateliers en ligne, les plus récentes d'abord. */
@@ -44,7 +44,7 @@ export default async function JournalPage() {
     <div className="container-x pb-24 pt-12 sm:pt-16">
       <header className="mx-auto max-w-4xl text-center">
         {/* deux lignes sur ordinateur : largeur et taille calées, coupure équilibrée */}
-        <h1 className="display mx-auto max-w-[50rem] text-balance text-2xl sm:text-[1.6rem] sm:leading-snug">{tr("An evolving view of what the creative industry is looking for, shaped by real-time activity on SEFIKH.")}</h1>
+        <h1 className="display mx-auto max-w-[50rem] text-balance text-2xl sm:text-[1.6rem] sm:leading-snug">{tr("What the creative industry is searching for, in real time on SEFIKH.")}</h1>
       </header>
 
       <section className="mt-16 border-t border-ink/70 pt-8">

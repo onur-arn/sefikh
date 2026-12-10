@@ -36,8 +36,8 @@ export default async function PricingPage({ searchParams }: PageProps<"/subscrip
           <h1 className="display text-5xl">{tr("Find your place within SEFIKH.")}</h1>
           <p className="mt-4 max-w-xl text-[15px] text-ink-soft">
             {audience === "CLIENT"
-              ? tr("For architects, interior designers and creative professionals: free to explore, then Pro and Studio to identify, source, save and connect.")
-              : tr("For artisans, workshops and manufacturers: a complete professional presence, seen by the creatives who are looking for your know-how.")}
+              ? tr("Architects, interior designers and other creatives: explore for free, then move to our Atelier or Premium plans to source, save and contact our artisans.")
+              : tr("Artisans, workshops and manufacturers: a complete professional profile, visible to the creatives looking for your know-how.")}
           </p>
         </div>
       </header>
