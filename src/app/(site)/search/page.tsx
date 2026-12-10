@@ -130,7 +130,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const chips = [
     ...detected.tags.map((t) => t.name),
     ...(detected.city ? [detected.city] : detected.country ? [detected.country] : []),
-    ...(input.kind ? [kindLabel(input.kind, true)] : []),
+    ...(input.kind ? [kindLabel(input.kind)] : []),
   ];
 
   return (
@@ -162,7 +162,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           </div>
         </div>
         <div className="lg:col-span-5">
-          <SearchPanel compact initial={{ q, near: input.near, kind: input.kind }} />
+          <SearchPanel compact initial={{ q, near: input.near }} />
         </div>
       </div>
 

@@ -64,7 +64,7 @@ function toEntry(l: { id: string; mode: string; query: string | null; imageKey: 
     if (near) params.set("near", near);
     ["areas", "skills", "materials", "techniques", "sectors"].forEach((k, i) => (lists[i] ?? []).forEach((v) => params.append(k, v)));
     if (kind) params.set("kind", kind);
-    const words = [q && `“${q}”`, kind && tr(kindLabel(kind, true)), ...lists.flatMap((x) => x ?? []), near].filter(Boolean);
+    const words = [q && `“${q}”`, kind && tr(kindLabel(kind)), ...lists.flatMap((x) => x ?? []), near].filter(Boolean);
     return words.length ? { href: `/search?${params}`, label: words.join(" · "), imageKey: null } : null;
   } catch {
     return null;
