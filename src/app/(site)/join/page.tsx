@@ -46,7 +46,7 @@ export default async function JoinPage() {
             [tr("Understand demand"), tr("Analytics and market insights show what the industry is looking for.")],
           ].map(([t, d], i) => (
             <div key={t} className="border-b border-line py-6 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0">
-              <p className="folio !text-brass">{["i", "ii", "iii", "iv"][i]}</p>
+              <p className="folio !text-brass">{["I", "II", "III", "IV"][i]}</p>
               <h2 className="display mt-3 text-3xl">{t}</h2>
               <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{d}</p>
             </div>

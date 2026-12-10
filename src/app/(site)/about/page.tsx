@@ -73,7 +73,7 @@ export default async function AboutPage() {
             [tr("Our method"), tr("Combine intelligent search, based on materials, techniques and know-how, with a human approach to make every search more relevant.")],
           ].map(([t, d], i) => (
             <div key={t} className={i ? "border-t border-line py-8 md:border-l md:border-t-0 md:pl-8" : "py-8 md:pr-8"}>
-              <p className="folio !text-brass">{["i", "ii", "iii"][i]}</p>
+              <p className="folio !text-brass">{["I", "II", "III"][i]}</p>
               <h2 className="display mt-3 text-2xl">{t}</h2>
               <p className="mt-3 leading-relaxed text-ink-soft">{d}</p>
             </div>
@@ -110,7 +110,7 @@ export default async function AboutPage() {
               <ol className="mt-8">
                 {col.steps.map(([t, d], i) => (
                   <li key={t} className="grid grid-cols-[2.5rem_1fr] border-t border-line py-4">
-                    <span className="folio pt-1 !text-brass">{["i", "ii", "iii"][i]}</span>
+                    <span className="folio pt-1 !text-brass">{["I", "II", "III"][i]}</span>
                     <div>
                       <p className="text-[15.5px] font-medium">{t}</p>
                       <p className="mt-1 text-[14px] leading-relaxed text-muted">{d}</p>
