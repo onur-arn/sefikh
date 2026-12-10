@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { getT } from "@/i18n/server";
 import { embedText } from "@/lib/clip";
-import { VOCABULARY, type TagKind } from "@/lib/constants";
+import { VOCABULARY, type TagKind, normalizeKind } from "@/lib/constants";
 import { continentOf, detectLocation, distanceKm, findCity, findCountry, type City } from "@/lib/geo";
 import { cosine, fromBytes } from "@/lib/images";
 import { getPlan } from "@/lib/plans";
@@ -146,7 +146,7 @@ export async function runSearch(input: SearchInput) {
 
     // Filtres stricts (cases cochées) : au moins une valeur par groupe.
     if (hardFilters.some(([kind, values]) => values.length > 0 && !values.some((v) => has(kind, v)))) continue;
-    if (input.kind && c.kind !== input.kind) continue;
+    if (input.kind && normalizeKind(c.kind) !== normalizeKind(input.kind)) continue;
     if (input.maxLeadTime && c.leadTimeMin && c.leadTimeMin > input.maxLeadTime) continue;
     if (input.months?.length) {
       const open = parseList<number>(c.availability);

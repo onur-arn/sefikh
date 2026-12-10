@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { BadgeCheck, Building2, CalendarClock, Globe, Lock, Mail, MapPin, Phone, Users } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { COMPANY_KINDS, TAG_KIND_LABEL, type TagKind } from "@/lib/constants";
+import { TAG_KIND_LABEL, type TagKind, kindLabel } from "@/lib/constants";
 import { cosine, fromBytes } from "@/lib/images";
 import { getPlan, limitsFor } from "@/lib/plans";
 import { rateLimit } from "@/lib/rate-limit";
@@ -123,7 +123,7 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
   const areas = parseList(company.operationAreas);
   const keywords = parseList(company.keywords);
   const availability = parseList<number>(company.availability);
-  const kind = COMPANY_KINDS.find((k) => k.value === company.kind)?.label ?? company.kind;
+  const kind = kindLabel(company.kind);
   const cover = company.portfolio[0];
 
   const jsonLd = {

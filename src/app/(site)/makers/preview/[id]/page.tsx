@@ -6,7 +6,7 @@ import { AvailabilityCalendar } from "@/components/makers/availability";
 import { ButtonLink } from "@/components/ui/button";
 import { APPROVED_PHOTO, canSeeMakers, LISTED_COMPANY, mustConfirmEmail } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth/session";
-import { COMPANY_KINDS, TAG_KIND_LABEL, type TagKind } from "@/lib/constants";
+import { TAG_KIND_LABEL, type TagKind, kindLabel } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { cn, fileUrl, parseList } from "@/lib/utils";
@@ -56,7 +56,7 @@ export default async function MakerPreviewPage({ params, searchParams }: PagePro
     await db.profileView.create({ data: { companyId: company.id, viewerId: user.id, source: src === "IMAGE" || src === "SEARCH" ? src : "DIRECT" } });
   }
 
-  const kind = COMPANY_KINDS.find((k) => k.value === company.kind)?.label ?? company.kind;
+  const kind = kindLabel(company.kind);
   const byKind = (k: TagKind) => company.tags.filter((t) => t.tag.kind === k).map((t) => t.tag.name);
   const areas = parseList(company.operationAreas);
   const availability = parseList<number>(company.availability);

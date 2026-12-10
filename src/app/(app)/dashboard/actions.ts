@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser, requireUser } from "@/lib/auth/session";
-import { MATERIALS, SECTORS, SKILLS, TECHNIQUES } from "@/lib/constants";
+import { MATERIALS, SECTORS, SKILLS, TECHNIQUES, COMPANY_KIND_VALUES } from "@/lib/constants";
 import { AREA_NAMES, SPECIALTY_NAMES } from "@/lib/expertise";
 import { continentOf, findCountry, geocode } from "@/lib/geo";
 import { slugify, toList } from "@/lib/utils";
@@ -56,7 +56,7 @@ export async function saveClientProfile(_: FormState, formData: FormData): Promi
 const companySchema = z
   .object({
     name: z.string().trim().min(2, "Please enter your company's name.").max(100),
-    kind: z.enum(["ARTISAN", "WORKSHOP", "MANUFACTURER", "SUPPLIER", "DESIGNER"]),
+    kind: z.enum(COMPANY_KIND_VALUES),
     independent: z.string().optional().transform((v) => v === "1"),
     sector: req(120),
     tagline: req(140),

@@ -84,13 +84,31 @@ export const TAG_KIND_LABEL: Record<TagKind, string> = {
   SECTOR: "Project sectors",
 };
 
+/** Types d'artisans (v3, 10/12/2026). `label` = singulier (fiche, profil), `plural` = filtre de recherche. */
 export const COMPANY_KINDS = [
-  { value: "ARTISAN", label: "Artisan" },
-  { value: "WORKSHOP", label: "Workshop" },
-  { value: "MANUFACTURER", label: "Manufacturer" },
-  { value: "SUPPLIER", label: "Material supplier" },
-  { value: "DESIGNER", label: "Designer" },
+  { value: "ART", label: "Art craftsperson", plural: "Art craftspeople" },
+  { value: "CREATOR", label: "Artisan creator", plural: "Artisan creators" },
+  { value: "DESIGNER", label: "Artisan designer", plural: "Artisan designers" },
+  { value: "MAKER", label: "Artisan manufacturer", plural: "Artisan manufacturers" },
+  { value: "BESPOKE", label: "Bespoke creator", plural: "Bespoke creators" },
 ] as const;
+
+export type CompanyKind = (typeof COMPANY_KINDS)[number]["value"];
+export const COMPANY_KIND_VALUES = COMPANY_KINDS.map((k) => k.value) as [CompanyKind, ...CompanyKind[]];
+
+/** Anciens types (avant le 10/12/2026), encore présents en base : ramenés aux nouveaux à la lecture. */
+const LEGACY_KINDS: Record<string, CompanyKind> = { ARTISAN: "ART", WORKSHOP: "MAKER", MANUFACTURER: "MAKER", SUPPLIER: "MAKER", DESIGNER: "DESIGNER" };
+
+export function normalizeKind(kind: string | null | undefined): CompanyKind {
+  if (kind && COMPANY_KIND_VALUES.includes(kind as CompanyKind)) return kind as CompanyKind;
+  return LEGACY_KINDS[kind ?? ""] ?? "ART";
+}
+
+/** Libellé anglais (clé de traduction) du type d'un atelier, anciens types compris. */
+export function kindLabel(kind: string | null | undefined, plural = false) {
+  const k = COMPANY_KINDS.find((x) => x.value === normalizeKind(kind))!;
+  return plural ? k.plural : k.label;
+}
 
 export const CLIENT_TYPES = [
   { value: "PRIVATE", label: "Private client" },

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BadgeCheck, ChevronLeft, ChevronRight, Lock } from "lucide-react";
-import { COMPANY_KINDS } from "@/lib/constants";
+import { kindLabel } from "@/lib/constants";
 import { cn, fileUrl } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { TranslateButton, useAutoTranslate } from "@/components/translate/auto-translate";
@@ -34,7 +34,7 @@ export type MakerCardData = {
 
 export function MakerCard({ maker, priority, source, className }: { maker: MakerCardData; priority?: boolean; source?: string; className?: string }) {
   const tr = useT();
-  const kind = COMPANY_KINDS.find((k) => k.value === maker.kind)?.label ?? maker.kind;
+  const kind = kindLabel(maker.kind);
   const href = `/makers/${maker.anonymous ? `preview/${maker.previewId}` : maker.slug}${source ? `?src=${source}` : ""}`;
   // Prochains mois disponibles, à partir du mois en cours.
   const month = new Date().getMonth() + 1;

@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { APPROVED_PHOTO, canSeeMakers, LISTED_COMPANY } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth/session";
-import { COMPANY_KINDS } from "@/lib/constants";
+import { kindLabel } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { fileUrl } from "@/lib/utils";
 import { getT } from "@/i18n/server";
@@ -38,7 +38,7 @@ export default async function JournalPage() {
   const tr = await getT();
   const [projects, user] = await Promise.all([realisedProjects(), getCurrentUser()]);
   const access = canSeeMakers(user);
-  const kindLabel = (k: string) => tr(COMPANY_KINDS.find((x) => x.value === k)?.label ?? k);
+  const kindName = (k: string) => tr(kindLabel(k));
 
   return (
     <div className="container-x pb-24 pt-12 sm:pt-16">
@@ -65,7 +65,7 @@ export default async function JournalPage() {
                       <p className="folio">{[p.location, p.year].filter(Boolean).join(" · ") || tr("Project")}</p>
                       <h4 className="display mt-1 text-xl transition-colors group-hover:text-brass">{p.projectName}</h4>
                       <p className="mt-1 text-[13px] text-muted">
-                        {access ? p.company.name : `${kindLabel(p.company.kind)} · ${[p.company.city, p.company.country].filter(Boolean).join(", ")}`}
+                        {access ? p.company.name : `${kindName(p.company.kind)} · ${[p.company.city, p.company.country].filter(Boolean).join(", ")}`}
                       </p>
                     </div>
                   </>

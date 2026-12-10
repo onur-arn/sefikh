@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ChevronDown, Lock, X } from "lucide-react";
 import { useT } from "@/i18n/client";
-import { COMPANY_KINDS, MATERIALS, SECTORS, SKILLS, TECHNIQUES } from "@/lib/constants";
+import { MATERIALS, SECTORS, SKILLS, TECHNIQUES, COMPANY_KINDS, kindLabel } from "@/lib/constants";
 import { AREA_NAMES } from "@/lib/expertise";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +59,7 @@ export function FilterBar({ locked = false }: { locked?: boolean }) {
   ];
   const active = ALL_KEYS.flatMap((k) => params.getAll(k).map((v) => ({ key: k, value: v })));
   const labelOf = ({ key, value }: { key: string; value: string }) => {
-    if (key === "kind") return tr(COMPANY_KINDS.find((k) => k.value === value)?.label ?? value);
+    if (key === "kind") return tr(kindLabel(value, true));
     if (key === "months") return monthName(Number(value));
     if (key === "lead") return tr(Number(value) > 1 ? "Can start within {m} months" : "Can start within {m} month", { m: value });
     if (key === "radius") return tr("Within {km} km", { km: tr.number(Number(value)) });
@@ -103,7 +103,7 @@ export function FilterBar({ locked = false }: { locked?: boolean }) {
         <div className="flex flex-wrap gap-1.5 border-t border-line py-4">
           {open === "kind" && COMPANY_KINDS.map((k) => (
             <button key={k.value} type="button" onClick={() => setOne("kind", k.value)} aria-pressed={params.get("kind") === k.value} className={chip(params.get("kind") === k.value)}>
-              {tr(k.label)}
+              {tr(k.plural)}
             </button>
           ))}
           {LIST_GROUPS.find((g) => g.key === open)?.options.map((o) => {

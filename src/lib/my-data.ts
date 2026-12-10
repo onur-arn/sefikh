@@ -1,5 +1,5 @@
 import "server-only";
-import { CLIENT_TYPES, COMPANY_KINDS } from "@/lib/constants";
+import { CLIENT_TYPES, kindLabel } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { getPlan, planName } from "@/lib/plans";
 import { parseList } from "@/lib/utils";
@@ -61,7 +61,7 @@ export async function myData(userId: string, tr: Translator) {
       title: "Business profile",
       rows: [
         row("Company's name", c.name),
-        row("You are", tr(COMPANY_KINDS.find((k) => k.value === c.kind)?.label ?? c.kind)),
+        row("You are", tr(kindLabel(c.kind))),
         row("Legal structure", c.independent ? tr("Independent artisan") : tr("Company")),
         row("Sector", c.sector),
         row("Tagline", c.tagline),

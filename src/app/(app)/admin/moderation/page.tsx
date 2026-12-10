@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { COMPANY_KINDS } from "@/lib/constants";
+import { kindLabel } from "@/lib/constants";
 import { fileUrl } from "@/lib/utils";
 import { reviewCompany, reviewPhoto } from "../actions";
 import { getT } from "@/i18n/server";
@@ -32,7 +32,7 @@ export default async function ModerationPage() {
                 <li key={c.id} className="border border-line bg-paper p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <p className="display text-xl">
-                      {c.name} <span className="folio">· {tr(COMPANY_KINDS.find((k) => k.value === c.kind)?.label ?? c.kind)} · {c.independent ? tr("Independent artisan") : tr("Company")}</span>
+                      {c.name} <span className="folio">· {tr(kindLabel(c.kind))} · {c.independent ? tr("Independent artisan") : tr("Company")}</span>
                     </p>
                     <span className={h >= 48 ? "folio text-danger" : "folio"}>{tr("Waiting for {h} h", { h })}</span>
                   </div>

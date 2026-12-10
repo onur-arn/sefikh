@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { AreaPicker, ChipGroup, MonthPicker, TagInput } from "@/components/forms/chips";
 import { PhoneInput } from "@/components/forms/phone-input";
-import { COMPANY_KINDS, CONTINENTS, MATERIALS, SECTORS, SKILLS, TECHNIQUES } from "@/lib/constants";
+import { CONTINENTS, MATERIALS, SECTORS, SKILLS, TECHNIQUES, COMPANY_KINDS, normalizeKind } from "@/lib/constants";
 import { COUNTRIES } from "@/lib/geo";
 import { AREAS } from "@/lib/expertise";
 import { parseList } from "@/lib/utils";
@@ -61,7 +61,7 @@ export function CompanyForm({ company, onboarding, accountEmail, listed }: { com
             <Input name="name" defaultValue={company.name ?? ""} required />
           </Field>
           <Field label={tr("You are")} required>
-            <Select name="kind" defaultValue={company.kind ?? "ARTISAN"}>
+            <Select name="kind" defaultValue={normalizeKind(company.kind)}>
               {COMPANY_KINDS.map((k) => (
                 <option key={k.value} value={k.value}>
                   {tr(k.label)}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, MapPin } from "lucide-react";
 import { APPROVED_PHOTO, LISTED_COMPANY } from "@/lib/access";
-import { COMPANY_KINDS } from "@/lib/constants";
+import { kindLabel } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { legacyAreas } from "@/lib/expertise";
 import { fileUrl } from "@/lib/utils";
@@ -50,7 +50,7 @@ export default async function SharedProfilePage({ params }: PageProps<"/p/[slug]
   const names = c.tags.map((t) => t.tag.name);
   const areas = [...new Set([...c.tags.filter((t) => t.tag.kind === "AREA").map((t) => t.tag.name), ...legacyAreas(names)])];
   const specialties = c.tags.filter((t) => t.tag.kind === "SPECIALTY").map((t) => t.tag.name);
-  const kind = COMPANY_KINDS.find((k) => k.value === c.kind)?.label ?? c.kind;
+  const kind = kindLabel(c.kind);
   const about = c.about && c.about.length > 600 ? `${c.about.slice(0, 600).trimEnd()}…` : c.about;
 
   return (
