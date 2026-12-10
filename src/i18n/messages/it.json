@@ -1618,7 +1618,6 @@
 "Your searches will appear here.": "Le tue ricerche appariranno qui.",
 "Back to overview": "Torna alla panoramica",
 "Go further": "Vai oltre",
-"Unlimited AI searches, full profiles with contact details, direct messaging with automatic translation and a library of saved makers.": "Ricerche IA illimitate, schede complete con contatti, messaggi diretti con traduzione automatica e libreria di artigiani salvati.",
 "Makers cannot contact other makers.": "Gli artigiani non possono contattare altri artigiani.",
 "Go further and invite your team": "Vai oltre e invita il tuo team",
 "3 user accesses included, cloud documents for every project and the Trends & Insights market data.": "3 accessi utente inclusi, documenti cloud per ogni progetto e i dati di mercato Trends & Insights.",
@@ -1694,5 +1693,6 @@
 "Dubai": "Dubai",
 "Paris": "Parigi",
 "Lyon": "Lione",
-"Nice": "Nizza"
+"Nice": "Nizza",
+"Unlimited AI searches, full profiles, direct messaging with automatic translation and a library of saved makers.": "Ricerche IA illimitate, schede complete, messaggi diretti con traduzione automatica e libreria di artigiani salvati."
 }

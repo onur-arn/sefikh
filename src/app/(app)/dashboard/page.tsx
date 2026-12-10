@@ -155,7 +155,7 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
             <div className="flex-1">
               <p className="display text-3xl">{tr("Go further")}</p>
               <p className="mt-2 text-sm text-paper/60">
-                {tr("Unlimited AI searches, full profiles with contact details, direct messaging with automatic translation and a library of saved makers.")}</p>
+                {tr("Unlimited AI searches, full profiles, direct messaging with automatic translation and a library of saved makers.")}</p>
             </div>
             <ButtonLink href="/subscription" variant="light">
               {tr("See plans")}{" "}<ArrowRight className="size-4" />
