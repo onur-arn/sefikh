@@ -153,9 +153,9 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
         !plan.limits.savedLibrary && (
           <div className="rounded-none grain flex flex-col items-start gap-5 overflow-hidden bg-espresso p-8 text-paper sm:flex-row sm:items-center">
             <div className="flex-1">
-              <p className="display text-3xl">{tr("Go further with Pro")}</p>
+              <p className="display text-3xl">{tr("Go further")}</p>
               <p className="mt-2 text-sm text-paper/60">
-                {tr("Unlimited searches, full company profiles, your supplier library and personalised suggestions — from 39 € per month.")}</p>
+                {tr("Unlimited AI searches, full profiles with contact details, direct messaging with automatic translation and a library of saved makers.")}</p>
             </div>
             <ButtonLink href="/subscription" variant="light">
               {tr("See plans")}{" "}<ArrowRight className="size-4" />
