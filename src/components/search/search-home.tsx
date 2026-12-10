@@ -16,7 +16,6 @@ export async function SearchHome({ embedded = false }: { embedded?: boolean }) {
         <p className="folio lg:col-span-3">{tr("Search engine")}</p>
         <div className="lg:col-span-9">
           <h1 className="display text-xl sm:text-2xl">{tr("What are you looking for?")}</h1>
-          <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-soft">{tr("Describe your project, add an image or choose a category.")}</p>
           <div className="mt-10">
             <SearchPanel />
           </div>
