@@ -119,6 +119,9 @@ export function Inbox({ initialId, me }: { initialId: string | null; me: { id: s
   return (
     <div className="flex h-[calc(100dvh-68px)] flex-col">
       <div className="flex items-center gap-6 border-b border-line px-4 sm:px-6">
+        <Link href="/dashboard" aria-label={tr("Back to overview")} title={tr("Back to overview")} className="-mr-2 inline-flex size-8 items-center justify-center text-muted hover:text-ink">
+          <ArrowLeft className="size-4" strokeWidth={1.6} />
+        </Link>
         {(["inbox", "files"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={cn("relative py-3.5 text-[13.5px] font-medium", tab === t ? "font-semibold text-brass" : "text-muted hover:text-ink")}>
             {t === "inbox" ? tr("Inbox") : tr("Shared files")}
