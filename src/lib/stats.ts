@@ -78,9 +78,33 @@ export async function monthlySeries(months = 12) {
 
 /** Makers les plus découverts (vues de profil) sur la période. */
 export async function mostDiscovered(range: Range, limit = 5) {
-  const rows = await db.profileView.groupBy({ by: ["companyId"], where: { createdAt: { gte: range.from, lte: range.to } }, _count: { _all: true }, orderBy: { _count: { companyId: "desc" } }, take: limit });
+  // On en lit plus que nécessaire : les ateliers non publiés ou non abonnés sont écartés ensuite.
+  const rows = await db.profileView.groupBy({ by: ["companyId"], where: { createdAt: { gte: range.from, lte: range.to } }, _count: { _all: true }, orderBy: { _count: { companyId: "desc" } }, take: limit * 4 });
   const companies = await db.company.findMany({ where: { ...LISTED_COMPANY, id: { in: rows.map((r) => r.companyId) } }, select: { id: true, name: true, slug: true, city: true } });
-  return rows.map((r) => ({ ...companies.find((c) => c.id === r.companyId)!, views: r._count._all })).filter((r) => r.name);
+  return rows
+    .map((r) => ({ ...companies.find((c) => c.id === r.companyId)!, views: r._count._all }))
+    .filter((r) => r.name)
+    .slice(0, limit);
+}
+
+/**
+ * Statistiques d'un seul atelier sur la période (section « Votre profil » des Tendances).
+ * - impressions : nombre de fois où l'atelier est apparu dans des résultats de recherche ;
+ * - views : visites de sa fiche (toutes origines) ;
+ * - requests : demandes de mise en relation reçues (conversations ouvertes par un client) ;
+ * - replied : parmi elles, celles auxquelles l'atelier a répondu au moins une fois.
+ */
+export async function profileStats(company: { id: string; userId: string }, range: Range) {
+  const where = { companyId: company.id, createdAt: { gte: range.from, lte: range.to } };
+  const [impressions, views, viewsFromSearch, requests, replied] = await Promise.all([
+    db.searchImpression.count({ where }),
+    db.profileView.count({ where }),
+    db.profileView.count({ where: { ...where, source: { in: ["SEARCH", "IMAGE"] } } }),
+    db.conversation.count({ where }),
+    db.conversation.count({ where: { ...where, messages: { some: { senderId: company.userId } } } }),
+  ]);
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+  return { impressions, views, requests, replied, clickRate: pct(viewsFromSearch, impressions), responseRate: pct(replied, requests) };
 }
 
 /** Statistiques d'un maker (tableau de bord pro). */

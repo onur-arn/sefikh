@@ -65,14 +65,15 @@ export function ColumnChart({ data, dataKey, unit, height = 220 }: { data: Recor
 }
 
 /** Classement horizontal en HTML (lisible, accessible, valeurs en texte). */
-export function BarList({ items, unit = "searches", dark }: { items: { name: string; count: number }[]; unit?: string; dark?: boolean }) {
+/** `blurAfter` : seules les N premières lignes restent lisibles (version gratuite des Tendances). */
+export function BarList({ items, unit = "searches", dark, blurAfter }: { items: { name: string; count: number }[]; unit?: string; dark?: boolean; blurAfter?: number }) {
   const tr = useT();
   const max = Math.max(1, ...items.map((i) => i.count));
   if (!items.length) return <p className={cn("text-sm", dark ? "text-paper/50" : "text-muted")}>{tr("Not enough data yet.")}</p>;
   return (
     <ul className="space-y-2.5">
-      {items.map((i) => (
-        <li key={i.name} title={`${tr(i.name)}: ${tr.number(i.count)} ${unit}`}>
+      {items.map((i, n) => (
+        <li key={i.name} title={blurAfter != null && n >= blurAfter ? undefined : `${tr(i.name)}: ${tr.number(i.count)} ${unit}`} aria-hidden={blurAfter != null && n >= blurAfter} className={cn(blurAfter != null && n >= blurAfter && "pointer-events-none select-none blur-[5px]")}>
           <div className="flex items-baseline justify-between text-[13px]">
             <span>{tr(i.name)}</span>
             <span className={dark ? "tabular-nums text-paper/60" : "tabular-nums text-muted"}>{tr.number(i.count)}</span>
