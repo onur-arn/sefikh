@@ -81,7 +81,12 @@ export function ContactButton({ company, viewer, projects, className }: { compan
   const [pending, start] = useTransition();
   const router = useRouter();
 
-  if (viewer.role === "PRO") return null;
+  // Un artisan voit les fiches des autres artisans mais ne peut pas leur écrire.
+  if (viewer.role === "PRO")
+    return (
+      <Button size="lg" disabled title={tr("Makers cannot contact other makers.")} className={cn("cursor-not-allowed opacity-40", className)}>
+        {tr("Connect with the company")}</Button>
+    );
   if (!viewer.loggedIn)
     return (
       <ButtonLink href={`/login?next=/makers/${company.slug}`} size="lg" className={className}>

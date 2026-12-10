@@ -292,5 +292,13 @@ export const ADMIN_LIMITS: Plan["limits"] = {
 };
 
 export function limitsFor(user: { role?: string | null; plan: string }): Plan["limits"] {
-  return user.role === "ADMIN" ? ADMIN_LIMITS : getPlan(user.plan).limits;
+  if (user.role === "ADMIN") return ADMIN_LIMITS;
+  const own = getPlan(user.plan).limits;
+  // Artisan abonné : accès total au contenu, comme un client Premium (noms, fiches, Tendances, recherches illimitées).
+  // Il ne peut toujours pas écrire à un autre artisan (bouton « Contacter » grisé, API refusée).
+  if (user.role === "PRO" && LISTED_PLAN_IDS.includes(user.plan as PlanId)) {
+    const studio = PLANS.CLIENT_STUDIO.limits;
+    return { ...own, freeSearches: UNLIMITED, seeMakers: studio.seeMakers, marketInsights: studio.marketInsights };
+  }
+  return own;
 }
