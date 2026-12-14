@@ -22,7 +22,9 @@ export default async function PricingPage({ searchParams }: PageProps<"/subscrip
   const tr = await getT();
   const sp = await searchParams;
   const user = await getCurrentUser();
-  const audience = sp.for === "pro" || (!sp.for && user?.role === "PRO") ? "PRO" : "CLIENT";
+  // Un compte connecté ne voit que les offres de son type (artisan ou créatif) ; visiteurs et admins voient les deux.
+  const locked = user?.role === "PRO" || user?.role === "CLIENT" ? user.role : null;
+  const audience = locked ?? (sp.for === "pro" ? "PRO" : "CLIENT");
   const [sub, company] = await Promise.all([
     user ? activeSubscription(user.id) : null,
     user?.role === "PRO" ? db.company.findUnique({ where: { userId: user.id }, select: { independent: true } }) : null,
@@ -47,7 +49,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/subscrip
         <p className="mx-auto mt-8 max-w-md bg-sand px-4 py-3 text-center text-sm">{tr(sp.reason === "limit" ? "You've used your free searches" : "Names are reserved for Pro and Studio plans. Choose a plan to discover these makers and write to them.")}</p>
       )}
 
-      <div className="mt-12 flex gap-6 border-b border-line">
+      <div className={cn("mt-12 flex gap-6 border-b border-line", locked && "hidden")}>
         {[
           ["CLIENT", tr("For creatives"), "/subscription?for=creative"],
           ["PRO", tr("For artisans"), "/subscription?for=pro"],

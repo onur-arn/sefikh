@@ -24,7 +24,7 @@ export default async function SimulateCheckoutPage({ searchParams }: PageProps<"
   if (!p || p.hidden) notFound();
   const price = planPrice(p, t, p.audience === "PRO" && (await isIndependent(user.id)));
   if (!price) notFound();
-  // Offre de lancement : −20 % sur le premier mois d'un abonnement mensuel.
+  // Offre de lancement : premiers mois offerts sur un abonnement mensuel.
   const launch = t === "MONTHLY" && launchOfferActive();
   const today = launch ? (price * (100 - LAUNCH_DISCOUNT.percent)) / 100 : price;
   const name = planName(p, tr);
@@ -42,7 +42,7 @@ export default async function SimulateCheckoutPage({ searchParams }: PageProps<"
           </div>
           {launch && (
             <div className="mt-3 flex justify-between text-sm text-brass">
-              <span>{tr("Launch offer")} · −{LAUNCH_DISCOUNT.percent} %</span>
+              <span>{tr("Launch offer")} · {tr("First {months} months free", { months: LAUNCH_DISCOUNT.months })}</span>
               <span>−{tr.money(Math.round((price - today) * 100))}</span>
             </div>
           )}

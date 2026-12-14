@@ -1595,7 +1595,6 @@
 "Full company profiles": "完整企业资料",
 "Never shown to clients: used by the SEFIKH team only. Account e-mail: {accountEmail}": "绝不向客户显示：仅供 SEFIKH 团队使用。账户邮箱：{accountEmail}",
 "−{percent}% on your first {months} months with monthly billing, for any subscription taken out until 30 June 2027.": "按月付费前 {months} 个月享 −{percent}% 优惠，适用于 2027 年 6 月 30 日前订阅的所有方案。",
-"There is no free trial, but the free plan lets you try the search engine, and our launch offer gives you −20% on your first 2 months with monthly billing, for any subscription taken out until 30 June 2027.": "我们不提供免费试用，但免费方案可让您体验搜索引擎；此外，2027 年 6 月 30 日前订阅的按月付费方案，前 2 个月可享 −20% 的上线优惠。",
 "Cancel at any time": "可随时取消",
 "SEFIKH {plan} — first month (simulated)": "SEFIKH {plan} — 首月（模拟）",
 "Our promise": "我们的承诺",
@@ -1736,5 +1735,10 @@
 "{name} invites you to their SEFIKH team": "{name} 邀请您加入其 SEFIKH 团队",
 "{name} invites you to their team on SEFIKH.": "{name} 邀请您加入其在 SEFIKH 上的团队。",
 "{name} invites you to their team on SEFIKH: you will share their projects, documents, library of makers and conversations, with all the features of the Premium plan.": "{name} 邀请您加入其 SEFIKH 团队：您将共享其项目、文档、工匠库和对话，并享有 Premium 方案的全部功能。",
-"{used} of {seats} accesses used": "已使用 {used}/{seats} 个账号"
+"{used} of {seats} accesses used": "已使用 {used}/{seats} 个账号",
+"Your first {months} months are free with monthly billing, for any subscription taken out until 30 June 2027.": "月付方式前 {months} 个月免费，适用于 2027 年 6 月 30 日前订阅的所有方案。",
+"First {months} months free · cancel at any time": "前 {months} 个月免费 · 可随时取消",
+"First {months} months free": "前 {months} 个月免费",
+"SEFIKH {plan} — first month offered, launch offer (simulated)": "SEFIKH {plan} — 首月免费，上线优惠（模拟）",
+"Yes: with our launch offer, your first 2 months are free with monthly billing, for any subscription taken out until 30 June 2027. The free plan also lets you try the search engine.": "有：凭上线优惠，月付方式前 2 个月免费，适用于 2027 年 6 月 30 日前订阅的方案。免费方案也可用于试用搜索引擎。"
 }

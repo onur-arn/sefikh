@@ -175,8 +175,9 @@ async function ClientOverview({ user }: { user: CurrentUser }) {
               <p className="mt-2 text-sm text-paper/60">
                 {tr("Unlimited AI searches, full profiles, direct messaging with automatic translation and a library of saved makers.")}</p>
             </div>
-            <ButtonLink href="/subscription" variant="light">
-              {tr("See plans")}{" "}<ArrowRight className="size-4" />
+            {/* Offre gratuite : proposer l'offre juste au-dessus (Atelier). */}
+            <ButtonLink href="/subscription?for=creative" variant="light">
+              {tr("Upgrade to {plan}", { plan: planName(getPlan("CLIENT_PRO"), tr) })}{" "}<ArrowRight className="size-4" />
             </ButtonLink>
           </div>
         )

@@ -85,7 +85,7 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
       </div>
       {launchOfferActive() && (
         <p className="mt-4 text-center text-[13px] text-ink-soft">
-          <span className="text-brass">{tr("Launch offer")}</span> · {tr("−{percent}% on your first {months} months with monthly billing, for any subscription taken out until 30 June 2027.", { percent: LAUNCH_DISCOUNT.percent, months: LAUNCH_DISCOUNT.months })}
+          <span className="text-brass">{tr("Launch offer")}</span> · {tr("Your first {months} months are free with monthly billing, for any subscription taken out until 30 June 2027.", { months: LAUNCH_DISCOUNT.months })}
         </p>
       )}
       <p className="mt-2 text-center text-[12px] text-muted">
@@ -147,7 +147,7 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
                       : term === "ANNUAL"
                         ? tr("Billed once a year · equivalent to {price} € / month", { price: euros(Math.round((price / 12) * 100) / 100) })
                         : launchOfferActive()
-                          ? tr("{price} € / month for the first {months} months · cancel at any time", { price: euros((monthly * (100 - LAUNCH_DISCOUNT.percent)) / 100), months: LAUNCH_DISCOUNT.months })
+                          ? tr("First {months} months free · cancel at any time", { months: LAUNCH_DISCOUNT.months })
                           : tr("Cancel at any time")}
                   </p>
                 </div>

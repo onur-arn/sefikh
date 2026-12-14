@@ -276,10 +276,10 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
             </AccordionItem>
           </div>
 
-          {!isOwner && (
+          {/* Coordonnées : visibles par l'équipe SEFIKH seulement ; aucun encadré pour les autres visiteurs. */}
+          {canSeeContact && !isOwner && (
           <div className="mt-8 rounded-none border border-brass/25 bg-brass-light/50 p-6">
             <p className="text-sm font-semibold text-brass">{tr("Contact")}</p>
-            {canSeeContact ? (
               <ul className="mt-4 space-y-2.5 text-sm">
                 {company.publicEmail && (
                   <li className="flex items-center gap-2.5">
@@ -306,17 +306,6 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
                   </li>
                 )}
               </ul>
-            ) : (
-              <div className="mt-4">
-                <p className="flex items-start gap-2 text-[13px] text-muted">
-                  <Lock className="mt-0.5 size-3.5 shrink-0" /> {" "}{tr("To protect our makers, their contact details are not shared. Write to them through SEFIKH messaging.")}</p>
-                {!user && (
-                  <Link href="/register" className="mt-3 inline-block text-[13px] font-medium text-brass-dark underline-offset-4 hover:underline">
-                    {tr("Create an account")} →
-                  </Link>
-                )}
-              </div>
-            )}
           </div>
           )}
         </aside>

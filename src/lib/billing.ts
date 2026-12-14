@@ -39,7 +39,7 @@ export function amountWithPeriod(tr: ReturnType<typeof translatorFor>, cents: nu
   return `${tr.money(cents)} / ${term === "ANNUAL" ? tr("year") : tr("month")}`;
 }
 
-/** Coupon Stripe de l'offre de lancement (−20 % sur les 2 premiers mois), créé à la volée. */
+/** Coupon Stripe de l'offre de lancement (2 premiers mois offerts : 100 %), créé à la volée. */
 async function ensureLaunchCoupon(s: Stripe) {
   const id = `sefikh_launch_${LAUNCH_DISCOUNT.percent}_${LAUNCH_DISCOUNT.months}m`;
   try {

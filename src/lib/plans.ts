@@ -1,6 +1,6 @@
 // Catalogue des abonnements SEFIKH (source unique pour l'UI, les contrôles d'accès et Stripe).
 // Prix TTC en euros (v2, 24/11/2026) : MONTHLY = prix par mois, ANNUAL = prix par an payé en une fois (2 mois offerts).
-// Offre de lancement : −20 % sur les 2 premiers mois d'un abonnement mensuel (LAUNCH_DISCOUNT).
+// Offre de lancement : 2 premiers mois offerts sur un abonnement mensuel (LAUNCH_DISCOUNT, 14/12/2026).
 
 export type PlanId =
   | "CLIENT_FREE"
@@ -256,7 +256,7 @@ export function isPaid(id: string) {
 
 /** Offre de lancement : remise sur les premiers mois d'un abonnement mensuel,
  *  pour toute souscription jusqu'au 30 juin 2027 inclus (heure de Paris). */
-export const LAUNCH_DISCOUNT = { percent: 20, months: 2, endsAt: "2027-07-01T00:00:00+02:00" } as const;
+export const LAUNCH_DISCOUNT = { percent: 100, months: 2, endsAt: "2027-07-01T00:00:00+02:00" } as const;
 
 export function launchOfferActive(now: Date = new Date()) {
   return now < new Date(LAUNCH_DISCOUNT.endsAt);
