@@ -8,7 +8,7 @@ import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getT();
-  return { title: tr("Our story"), description: tr("SEFIKH — Search Engine For Know-How. Our mission: connect creative professionals with the makers who bring their ideas to life.") };
+  return { title: tr("Our story"), description: tr("SEFIKH — Search Engine For Interior Know-How. Our mission: connect creative professionals with the makers who bring their ideas to life.") };
 }
 
 // Texte de la fondatrice (cahier du 24/11/2026). Source anglaise ; le texte original français est dans fr.json.

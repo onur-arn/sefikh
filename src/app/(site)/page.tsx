@@ -36,7 +36,7 @@ export default async function HomePage() {
         <IntroSlideshow
           caption={
             <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-paper/80">{tr("Search Engine For Know-How")}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-paper/80">{tr("Search Engine For Interior Know-How")}</p>
               <h1 className="display mt-3 max-w-3xl text-[2.2rem] sm:text-6xl lg:text-[3.4rem]">{tr("Where Ideas Take Shape")}</h1>
             </>
           }

@@ -68,7 +68,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
         <div aria-hidden className="absolute inset-0 -z-10 bg-paper/55" />
         <div className="container-x relative text-center">
           <p className="display text-6xl tracking-[0.18em] sm:text-7xl">{tr("SEFIKH")}</p>
-          <p className="mt-2 font-display text-2xl italic text-ink-soft">{tr("Search Engine For Know-How")}</p>
+          <p className="mt-2 font-display text-2xl italic text-ink-soft">{tr("Search Engine For Interior Know-How")}</p>
           <p className="mx-auto mt-8 max-w-xl text-sm text-ink">{tr("A live, anonymised view of what architects, designers and hoteliers are looking for — generated automatically from activity on the platform.")}</p>
         </div>
       </section>

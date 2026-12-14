@@ -38,7 +38,7 @@ ${outro.map(small).join("")}
 <p style="margin:24px 0 0;font-family:${SERIF};font-size:18px;line-height:1.4;color:${C.ink};white-space:pre-line">${esc(sign)}</p>
 </td></tr>
 <tr><td style="padding:28px 0 0;border-top:1px solid ${C.line};font-family:${SANS};font-size:11px;line-height:1.7;color:${C.muted}">
-<span style="letter-spacing:.08em;text-transform:uppercase">SEFIKH — Search Engine For Know-How</span><br>
+<span style="letter-spacing:.08em;text-transform:uppercase">SEFIKH — Search Engine For Interior Know-How</span><br>
 ${esc(tr("You receive this e-mail because you have an account on SEFIKH."))} <a href="${env.appUrl}/dashboard/settings" style="color:${C.muted};text-decoration:underline">${esc(tr("Notification settings"))}</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
