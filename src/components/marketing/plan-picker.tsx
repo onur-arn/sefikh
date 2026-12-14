@@ -85,7 +85,7 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
       </div>
       {launchOfferActive() && (
         <p className="mt-4 text-center text-[13px] text-ink-soft">
-          <span className="text-brass">{tr("Launch offer")}</span> · {tr("Your first {months} months are free with monthly billing, for any subscription taken out until 30 June 2027.", { months: LAUNCH_DISCOUNT.months })}
+          <span className="text-brass">{tr("Launch offer")}</span> · {tr("{months} months free on your first year with annual billing, for any subscription taken out until 30 June 2027.", { months: LAUNCH_DISCOUNT.months })}
         </p>
       )}
       <p className="mt-2 text-center text-[12px] text-muted">
@@ -145,10 +145,10 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
                     {!price
                       ? tr("Free forever")
                       : term === "ANNUAL"
-                        ? tr("Billed once a year · equivalent to {price} € / month", { price: euros(Math.round((price / 12) * 100) / 100) })
-                        : launchOfferActive()
-                          ? tr("First {months} months free · cancel at any time", { months: LAUNCH_DISCOUNT.months })
-                          : tr("Cancel at any time")}
+                        ? launchOfferActive()
+                          ? tr("First year: {price} € with {months} months free · billed once a year", { price: euros(Math.round(price * (12 - LAUNCH_DISCOUNT.months) / 12 * 100) / 100), months: LAUNCH_DISCOUNT.months })
+                          : tr("Billed once a year · equivalent to {price} € / month", { price: euros(Math.round((price / 12) * 100) / 100) })
+                        : tr("Cancel at any time")}
                   </p>
                 </div>
                 <button

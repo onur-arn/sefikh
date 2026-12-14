@@ -39,13 +39,13 @@ export function amountWithPeriod(tr: ReturnType<typeof translatorFor>, cents: nu
   return `${tr.money(cents)} / ${term === "ANNUAL" ? tr("year") : tr("month")}`;
 }
 
-/** Coupon Stripe de l'offre de lancement (2 premiers mois offerts : 100 %), créé à la volée. */
+/** Coupon Stripe de l'offre de lancement : 2 mois offerts sur la 1re année (2/12 = 16,67 %, une seule fois), créé à la volée. */
 async function ensureLaunchCoupon(s: Stripe) {
-  const id = `sefikh_launch_${LAUNCH_DISCOUNT.percent}_${LAUNCH_DISCOUNT.months}m`;
+  const id = `sefikh_launch_annual_${LAUNCH_DISCOUNT.months}m`;
   try {
     return (await s.coupons.retrieve(id)).id;
   } catch {
-    return (await s.coupons.create({ id, percent_off: LAUNCH_DISCOUNT.percent, duration: "repeating", duration_in_months: LAUNCH_DISCOUNT.months, name: "SEFIKH — launch offer" })).id;
+    return (await s.coupons.create({ id, percent_off: LAUNCH_DISCOUNT.percent, duration: "once", name: "SEFIKH — launch offer, 2 months free" })).id;
   }
 }
 
@@ -154,8 +154,8 @@ export async function startCheckout(
   }
 
   const customer = await ensureCustomer(s, user);
-  // Offre de lancement sur les abonnements mensuels (Stripe n'accepte pas remise + codes promo ensemble).
-  const launch = term === "MONTHLY" && launchOfferActive() ? await ensureLaunchCoupon(s) : null;
+  // Offre de lancement sur les abonnements annuels (Stripe n'accepte pas remise + codes promo ensemble).
+  const launch = term === "ANNUAL" && launchOfferActive() ? await ensureLaunchCoupon(s) : null;
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     customer,

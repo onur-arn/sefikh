@@ -1740,5 +1740,9 @@
 "First {months} months free · cancel at any time": "Primi {months} mesi gratuiti · disdici quando vuoi",
 "First {months} months free": "Primi {months} mesi gratuiti",
 "SEFIKH {plan} — first month offered, launch offer (simulated)": "SEFIKH {plan} — primo mese gratuito, offerta di lancio (simulato)",
-"Yes: with our launch offer, your first 2 months are free with monthly billing, for any subscription taken out until 30 June 2027. The free plan also lets you try the search engine.": "Sì: con la nostra offerta di lancio, i primi 2 mesi sono gratuiti con pagamento mensile, per ogni abbonamento sottoscritto entro il 30 giugno 2027. Il piano gratuito permette anche di provare il motore di ricerca."
+"Yes: with our launch offer, 2 months are free on your first year with annual billing, for any subscription taken out until 30 June 2027. The free plan also lets you try the search engine.": "Sì: con la nostra offerta di lancio, 2 mesi sono gratuiti sul primo anno con pagamento annuale, per ogni abbonamento sottoscritto entro il 30 giugno 2027. Il piano gratuito permette anche di provare il motore di ricerca.",
+"{months} months free on your first year with annual billing, for any subscription taken out until 30 June 2027.": "{months} mesi gratuiti sul primo anno con pagamento annuale, per ogni abbonamento sottoscritto entro il 30 giugno 2027.",
+"First year: {price} € with {months} months free · billed once a year": "Primo anno: {price} € con {months} mesi gratuiti · fatturato una volta l'anno",
+"{months} months free": "{months} mesi gratuiti",
+"SEFIKH {plan} — first year, launch offer: 2 months free (simulated)": "SEFIKH {plan} — primo anno, offerta di lancio: 2 mesi gratuiti (simulato)"
 }

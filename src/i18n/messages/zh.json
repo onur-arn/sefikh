@@ -1740,5 +1740,9 @@
 "First {months} months free · cancel at any time": "前 {months} 个月免费 · 可随时取消",
 "First {months} months free": "前 {months} 个月免费",
 "SEFIKH {plan} — first month offered, launch offer (simulated)": "SEFIKH {plan} — 首月免费，上线优惠（模拟）",
-"Yes: with our launch offer, your first 2 months are free with monthly billing, for any subscription taken out until 30 June 2027. The free plan also lets you try the search engine.": "有：凭上线优惠，月付方式前 2 个月免费，适用于 2027 年 6 月 30 日前订阅的方案。免费方案也可用于试用搜索引擎。"
+"Yes: with our launch offer, 2 months are free on your first year with annual billing, for any subscription taken out until 30 June 2027. The free plan also lets you try the search engine.": "有：凭上线优惠，年付方式首年赠送 2 个月，适用于 2027 年 6 月 30 日前订阅的方案。免费方案也可用于试用搜索引擎。",
+"{months} months free on your first year with annual billing, for any subscription taken out until 30 June 2027.": "年付方式首年赠送 {months} 个月，适用于 2027 年 6 月 30 日前订阅的所有方案。",
+"First year: {price} € with {months} months free · billed once a year": "首年：{price} 欧元（赠送 {months} 个月）· 每年结算一次",
+"{months} months free": "赠送 {months} 个月",
+"SEFIKH {plan} — first year, launch offer: 2 months free (simulated)": "SEFIKH {plan} — 首年，上线优惠：赠送 2 个月（模拟）"
 }

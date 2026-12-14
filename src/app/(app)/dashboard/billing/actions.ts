@@ -20,10 +20,10 @@ export async function simulateCheckoutAction(planId: PlanId, term: Term) {
   end.setMonth(end.getMonth() + (term === "ANNUAL" ? 12 : 1));
   await activateSubscription({ userId: user.id, planId, term, provider: "simulated", currentPeriodEnd: end });
   const tr = await getT();
-  // Offre de lancement : premier mois offert (le 2e l'est aussi au renouvellement).
-  const launch = term === "MONTHLY" && launchOfferActive();
-  const amount = launch ? Math.round((full * (100 - LAUNCH_DISCOUNT.percent)) / 100) : full;
-  const description = term === "ANNUAL" ? tr("SEFIKH {plan} — first year (simulated)", { plan: planName(plan, tr) }) : !launch ? tr("SEFIKH {plan} — first month (simulated)", { plan: planName(plan, tr) }) : tr("SEFIKH {plan} — first month offered, launch offer (simulated)", { plan: planName(plan, tr) });
+  // Offre de lancement : 2 mois offerts sur la 1re année d'un abonnement annuel.
+  const launch = term === "ANNUAL" && launchOfferActive();
+  const amount = launch ? Math.round((full * (12 - LAUNCH_DISCOUNT.months)) / 12) : full;
+  const description = term !== "ANNUAL" ? tr("SEFIKH {plan} — first month (simulated)", { plan: planName(plan, tr) }) : launch ? tr("SEFIKH {plan} — first year, launch offer: 2 months free (simulated)", { plan: planName(plan, tr) }) : tr("SEFIKH {plan} — first year (simulated)", { plan: planName(plan, tr) });
   await ensureInvoiceNumber(await db.payment.create({ data: { userId: user.id, amount, status: "PAID", description, periodStart: new Date(), periodEnd: end } }));
   redirect("/checkout/success");
 }
