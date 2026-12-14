@@ -119,7 +119,7 @@ export function SearchPanel({ compact = false, initial }: { compact?: boolean; i
               rows={compact ? 1 : 2}
               maxLength={500}
               placeholder={tr("Describe your project, add an image or choose a category…")}
-              className={cn("display w-full resize-none bg-transparent outline-none placeholder:text-muted", compact ? "text-2xl" : "text-3xl sm:text-4xl")}
+              className={cn("display w-full resize-none bg-transparent outline-none placeholder:text-muted", compact ? "text-xl" : "text-xl sm:text-2xl")}
             />
           </div>
         </div>
