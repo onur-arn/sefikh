@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck, Building2, CalendarClock, Globe, Lock, Mail, MapPin, Phone, Users } from "lucide-react";
+import { BadgeCheck, Building2, CalendarClock, Globe, Lock, MapPin, Users } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { TAG_KIND_LABEL, type TagKind, kindLabel } from "@/lib/constants";
@@ -115,9 +115,7 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
 
   const plan = getPlan(company.user.plan);
   const viewerPlan = { limits: limitsFor(user ?? { plan: "CLIENT_FREE" }) };
-  // Coordonnées jamais communiquées aux clients (évite de récupérer les contacts puis de résilier) :
-  // seule l'équipe SEFIKH les voit (pas même l'atelier sur son propre aperçu). Le contact passe par la messagerie.
-  const canSeeContact = user?.role === "ADMIN";
+  // Coordonnées jamais affichées sur le profil, pour personne : le contact passe par la messagerie.
   const viewer = { loggedIn: !!user, role: user?.role ?? null, verified: !!user?.emailVerifiedAt, canSave: viewerPlan.limits.savedLibrary };
   const byKind = (k: TagKind) => company.tags.filter((t) => t.tag.kind === k).map((t) => t.tag.name);
   const areas = parseList(company.operationAreas);
@@ -276,38 +274,6 @@ export default async function MakerPage({ params, searchParams }: PageProps<"/ma
             </AccordionItem>
           </div>
 
-          {/* Coordonnées : visibles par l'équipe SEFIKH seulement ; aucun encadré pour les autres visiteurs. */}
-          {canSeeContact && !isOwner && (
-          <div className="mt-8 rounded-none border border-brass/25 bg-brass-light/50 p-6">
-            <p className="text-sm font-semibold text-brass">{tr("Contact")}</p>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {company.publicEmail && (
-                  <li className="flex items-center gap-2.5">
-                    <Mail className="size-4 text-brass" />
-                    <a href={`mailto:${company.publicEmail}`} className="hover:underline">
-                      {company.publicEmail}
-                    </a>
-                  </li>
-                )}
-                {company.phone && (
-                  <li className="flex items-center gap-2.5">
-                    <Phone className="size-4 text-brass" />
-                    <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="hover:underline">
-                      {company.phone}
-                    </a>
-                  </li>
-                )}
-                {company.website && (
-                  <li className="flex items-center gap-2.5">
-                    <Globe className="size-4 text-brass" />
-                    <a href={company.website} target="_blank" rel="noopener noreferrer nofollow" className="truncate hover:underline">
-                      {company.website.replace(/^https?:\/\//, "")}
-                    </a>
-                  </li>
-                )}
-              </ul>
-          </div>
-          )}
         </aside>
 
         <div>
