@@ -7,7 +7,9 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
-if (process.env.DEMO_MODE === "1") securityHeaders.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+// Moteurs de recherche : bloqués sur les prévisualisations Vercel, ou partout avec NO_INDEX=1. Le site en production est indexé.
+const noIndex = process.env.NO_INDEX === "1" || (process.env.VERCEL_ENV !== undefined && process.env.VERCEL_ENV !== "production");
+if (noIndex) securityHeaders.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
