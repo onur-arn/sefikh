@@ -19,6 +19,19 @@ export function getStripe() {
 
 export class BillingError extends Error {}
 
+/**
+ * Objet inconnu de Stripe : typiquement un identifiant créé en mode test, relu avec la clé du mode réel
+ * (ou l'inverse). On l'ignore au lieu de bloquer le paiement.
+ */
+function ignoreMissing(e: unknown) {
+  if (!isMissing(e)) throw e;
+}
+
+function isMissing(e: unknown) {
+  const err = e as { code?: string; raw?: { code?: string } } | null;
+  return err?.code === "resource_missing" || err?.raw?.code === "resource_missing";
+}
+
 const TERM_LABEL: Record<Term, string> = { ANNUAL: "annual billing", MONTHLY: "monthly billing" };
 
 /** Montant TTC en centimes pour une période de facturation (un mois ou un an). */
@@ -89,7 +102,14 @@ async function ensureStripePrice(s: Stripe, planId: PlanId, term: Term, independ
 }
 
 async function ensureCustomer(s: Stripe, user: { id: string; email: string; name: string; stripeCustomerId: string | null }) {
-  if (user.stripeCustomerId) return user.stripeCustomerId;
+  if (user.stripeCustomerId) {
+    // Client créé dans l'autre mode (test / réel) ou supprimé : on en crée un nouveau.
+    const existing = await s.customers.retrieve(user.stripeCustomerId).catch((e) => {
+      if (isMissing(e)) return null;
+      throw e;
+    });
+    if (existing && !existing.deleted) return user.stripeCustomerId;
+  }
   const customer = await s.customers.create({ email: user.email, name: user.name, metadata: { userId: user.id } });
   await db.user.update({ where: { id: user.id }, data: { stripeCustomerId: customer.id } });
   return customer.id;
@@ -137,8 +157,15 @@ export async function startCheckout(
   // le montant au prorata et encaisse la différence (CGV art. 3.4). Offre supérieure : immédiate ;
   // offre inférieure ou passage de l'annuel au mensuel : à la prochaine échéance. Le site suit le webhook
   // customer.subscription.updated.
-  if (current?.stripeSubscriptionId && current.provider === "stripe") {
-    const sub = await s.subscriptions.retrieve(current.stripeSubscriptionId);
+  // Abonnement inconnu de Stripe (créé en mode test) : on passe par un nouvel abonnement, qui remplacera l'ancien à l'activation.
+  const sub =
+    current?.stripeSubscriptionId && current.provider === "stripe"
+      ? await s.subscriptions.retrieve(current.stripeSubscriptionId).catch((e) => {
+          if (isMissing(e)) return null;
+          throw e;
+        })
+      : null;
+  if (sub && sub.status !== "canceled" && sub.status !== "incomplete_expired") {
     const item = sub.items.data[0]!;
     const portal = await s.billingPortal.sessions.create({
       customer: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
@@ -348,9 +375,9 @@ export async function cancelSubscription(userId: string) {
   const s = getStripe();
   if (sub.provider === "stripe" && sub.stripeSubscriptionId && s) {
     if (sub.commitmentEndsAt && sub.commitmentEndsAt > new Date()) {
-      await s.subscriptions.update(sub.stripeSubscriptionId, { cancel_at: Math.floor(sub.commitmentEndsAt.getTime() / 1000) });
+      await s.subscriptions.update(sub.stripeSubscriptionId, { cancel_at: Math.floor(sub.commitmentEndsAt.getTime() / 1000) }).catch(ignoreMissing);
     } else {
-      await s.subscriptions.update(sub.stripeSubscriptionId, { cancel_at_period_end: true });
+      await s.subscriptions.update(sub.stripeSubscriptionId, { cancel_at_period_end: true }).catch(ignoreMissing);
     }
   }
   await db.subscription.update({ where: { id: sub.id }, data: { cancelAtPeriodEnd: true, currentPeriodEnd: endsAt ?? sub.currentPeriodEnd } });
@@ -362,7 +389,7 @@ export async function resumeSubscription(userId: string) {
   if (!sub) throw new BillingError("No active subscription.");
   const s = getStripe();
   if (sub.provider === "stripe" && sub.stripeSubscriptionId && s) {
-    await s.subscriptions.update(sub.stripeSubscriptionId, { cancel_at_period_end: false, cancel_at: null });
+    await s.subscriptions.update(sub.stripeSubscriptionId, { cancel_at_period_end: false, cancel_at: null }).catch(ignoreMissing);
   }
   await db.subscription.update({ where: { id: sub.id }, data: { cancelAtPeriodEnd: false } });
 }
@@ -370,8 +397,11 @@ export async function resumeSubscription(userId: string) {
 export async function billingPortalUrl(user: { id: string; stripeCustomerId: string | null }) {
   const s = getStripe();
   if (!s || !user.stripeCustomerId) return null;
-  const session = await s.billingPortal.sessions.create({ customer: user.stripeCustomerId, return_url: `${env.appUrl}/dashboard/billing` });
-  return session.url;
+  const session = await s.billingPortal.sessions.create({ customer: user.stripeCustomerId, return_url: `${env.appUrl}/dashboard/billing` }).catch((e) => {
+    if (isMissing(e)) return null; // client du mode test : pas de portail tant qu'il n'a pas payé en réel
+    throw e;
+  });
+  return session?.url ?? null;
 }
 
 /** Abonnements simulés : expiration à échéance (le webhook Stripe s'en charge sinon). */
