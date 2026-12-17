@@ -23,7 +23,7 @@ export default async function GroupPage({ params }: PageProps<"/messages/groups/
   const tr = await getT();
   const companies = role === "client" ? await eligibleCompanies(user.workspaceId, group.project.id) : [];
   // Un artisan déjà membre reste dans la liste même sans conversation.
-  for (const m of group.members) if (!companies.some((c) => c.id === m.companyId)) companies.unshift({ id: m.companyId, name: m.company.name, onProject: true });
+  for (const m of group.members) if (!companies.some((c) => c.id === m.companyId)) companies.unshift({ id: m.companyId, name: m.company.name, detail: "", kind: "", rank: 2 });
 
   return (
     <div className="container-x py-10">
@@ -44,11 +44,12 @@ export default async function GroupPage({ params }: PageProps<"/messages/groups/
           </p>
         </div>
         {role === "client" && (
-          <details className="w-full max-w-md border border-line bg-paper sm:w-auto">
-            <summary className="flex cursor-pointer items-center gap-2 px-4 py-2.5 text-[13px] font-medium">
+          // Panneau flottant : il s'ouvre par-dessus la page sans la décaler.
+          <details className="group relative">
+            <summary className="flex h-10 cursor-pointer list-none items-center gap-2 border border-line bg-paper px-4 text-[13px] font-medium hover:border-ink/40 [&::-webkit-details-marker]:hidden">
               <Settings2 className="size-4" /> {tr("Manage the group")}
             </summary>
-            <div className="border-t border-line p-4">
+            <div className="absolute right-0 z-30 mt-2 w-[min(92vw,28rem)] border border-line bg-paper p-5 shadow-2xl">
               <GroupMembersForm action={updateGroupMembersAction} companies={companies} hidden={{ groupId: group.id }} defaultName={group.name} selected={group.members.map((m) => m.companyId)} submitLabel={tr("Save")} />
             </div>
           </details>

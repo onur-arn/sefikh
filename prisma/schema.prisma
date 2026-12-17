@@ -159,6 +159,7 @@ model Company {
   views         ProfileView[]
   impressions   SearchImpression[]
   groups        ProjectGroupMember[]
+  progress      MakerProgress[]
 
   @@index([country, city])
   @@index([published])
@@ -247,6 +248,7 @@ model Project {
   files         Document[]
   conversations Conversation[]
   group         ProjectGroup?
+  progress      MakerProgress[]
 
   @@index([ownerId, status])
 }
@@ -304,6 +306,9 @@ model Message {
   // Message généré par l'outil de devis (envoi, acceptation, refus) : affiché comme une carte.
   quoteId        String?
   quote          Quote?       @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  // Carte d'avancement : étape annoncée par l'artisan (stageEvent POSTED) ou validée par l'architecte (VALIDATED).
+  stage          String?
+  stageEvent     String?
 
   attachments Attachment[]
 
@@ -594,9 +599,9 @@ model ProjectGroupMember {
   group       ProjectGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   companyId   String
   company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  stage       String? // dernière étape annoncée : STARTED | IN_PROGRESS | DONE
-  stageAt     DateTime?
-  validatedAt DateTime? // l'architecte a validé la dernière étape annoncée
+  stage       String? // obsolète (17/12/2026) : l'avancement est dans MakerProgress
+  stageAt     DateTime? // obsolète
+  validatedAt DateTime? // obsolète
   createdAt   DateTime     @default(now())
 
   @@unique([groupId, companyId])
@@ -617,4 +622,23 @@ model GroupMessage {
   createdAt   DateTime     @default(now())
 
   @@index([groupId, createdAt])
+}
+
+/// Avancement d'un artisan sur un projet (ou, sans projet, dans une conversation) : commun à la discussion
+/// individuelle et au groupe du projet. L'artisan annonce une étape, l'architecte la valide.
+model MakerProgress {
+  id             String    @id @default(cuid())
+  companyId      String
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  projectId      String?
+  project        Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  conversationId String?   @unique
+  stage          String // STARTED | IN_PROGRESS | DONE
+  stageAt        DateTime  @default(now())
+  validatedAt    DateTime?
+  validatedBy    String?
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([companyId, projectId])
+  @@index([projectId])
 }

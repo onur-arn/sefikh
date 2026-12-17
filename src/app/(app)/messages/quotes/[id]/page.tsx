@@ -40,9 +40,15 @@ export default async function QuotePage({ params }: PageProps<"/messages/quotes/
   return (
     <div className="quote-page bg-paper py-8 sm:py-12">
       <div className="container-x max-w-[230mm] print:hidden">
-        <Link href={`/messages?c=${quote.conversationId}`} className="folio inline-flex items-center gap-1.5 hover:text-ink">
-          <ArrowLeft className="size-3.5" /> {tr("Back to the conversation")}
-        </Link>
+        {side === "admin" ? (
+          <Link href="/admin/projects" className="folio inline-flex items-center gap-1.5 hover:text-ink">
+            <ArrowLeft className="size-3.5" /> {tr("Project follow-up")}
+          </Link>
+        ) : (
+          <Link href={`/messages?c=${quote.conversationId}`} className="folio inline-flex items-center gap-1.5 hover:text-ink">
+            <ArrowLeft className="size-3.5" /> {tr("Back to the conversation")}
+          </Link>
+        )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <h1 className="display mr-auto text-3xl">{tr("Quote {number}", { number: quote.number })}</h1>
           <span className={cn("border px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.06em]", status.tone)}>{quote.status === "ACCEPTED" ? tr("Accepted") : quote.status === "DECLINED" ? tr("Declined") : quote.status === "SENT" ? tr("Awaiting response") : tr("Draft")}</span>

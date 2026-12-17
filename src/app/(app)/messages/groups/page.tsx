@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, Users } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { groupWhere, stageText } from "@/lib/groups";
+import { groupWhere } from "@/lib/groups";
+import { stageText } from "@/lib/progress";
 import { EmptyState } from "@/components/ui/misc";
 import { getT } from "@/i18n/server";
 
@@ -20,7 +21,7 @@ export default async function GroupsPage() {
     where: groupWhere(user),
     orderBy: { lastMessageAt: "desc" },
     include: {
-      project: { select: { title: true, owner: { select: { name: true, clientProfile: { select: { studioName: true } } } } } },
+      project: { select: { title: true, owner: { select: { name: true, clientProfile: { select: { studioName: true } } } }, progress: { select: { companyId: true, stage: true, validatedAt: true } } } },
       members: { include: { company: { select: { name: true } } } },
     },
   });
@@ -48,8 +49,9 @@ export default async function GroupsPage() {
       ) : (
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {groups.map((g) => {
-            const done = g.members.filter((m) => m.stage === "DONE" && m.validatedAt).length;
-            const pending = g.members.filter((m) => m.stage && !m.validatedAt).length;
+            const prog = g.project.progress.filter((x) => g.members.some((m) => m.companyId === x.companyId));
+            const done = prog.filter((x) => x.stage === "DONE" && x.validatedAt).length;
+            const pending = prog.filter((x) => !x.validatedAt).length;
             return (
               <li key={g.id}>
                 <Link href={`/messages/groups/${g.id}`} className="block h-full border border-line bg-paper p-5 transition hover:border-ink/30">
@@ -66,8 +68,8 @@ export default async function GroupsPage() {
                     {pending > 0 && <span className="text-brass"> · {tr("{count} stage(s) to validate", { count: pending })}</span>}
                   </p>
                   {user.role === "PRO" && (() => {
-                    const m = g.members.find((x) => x.companyId === user.company?.id);
-                    return m?.stage ? <p className="mt-1 text-[12.5px] text-muted">{stageText(tr, m.stage)}</p> : null;
+                    const m = prog.find((x) => x.companyId === user.company?.id);
+                    return m ? <p className="mt-1 text-[12.5px] text-muted">{stageText(tr, m.stage)}</p> : null;
                   })()}
                 </Link>
               </li>

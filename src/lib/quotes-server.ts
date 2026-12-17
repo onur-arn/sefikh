@@ -11,7 +11,11 @@ export async function getQuoteForUser(me: Me, id: string) {
   const quote = await db.quote.findUnique({ where: { id } });
   if (!quote) return null;
   const found = await getConversationForUser(me, quote.conversationId);
-  if (!found) return null;
+  if (!found) {
+    // L'équipe SEFIKH consulte (lecture seule) les devis envoyés, pour le suivi des projets.
+    if (me.role === "ADMIN" && quote.status !== "DRAFT") return { quote, side: "admin" as const };
+    return null;
+  }
   if (quote.status === "DRAFT" && found.side !== "pro") return null;
   return { quote, ...found };
 }

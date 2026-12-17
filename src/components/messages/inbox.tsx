@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, Camera, Check, CheckCheck, ExternalLink, FileSignature, FileText, FolderOpen, Inbox as InboxIcon, Info, Mail, MapPin, Paperclip, Phone, Search, Send, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, Camera, Check, CheckCheck, ExternalLink, FileSignature, FileText, FolderOpen, Hammer, Inbox as InboxIcon, Info, Mail, MapPin, Paperclip, Phone, Search, Send, X } from "lucide-react";
 import { Avatar } from "@/components/ui/misc";
 import { useRealtime, useRealtimeConnected } from "@/lib/realtime-client";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { CLIENT_TYPES } from "@/lib/constants";
 import { TranslateButton, useAutoTranslate } from "@/components/translate/auto-translate";
+import { QuoteLine, StageButtons, StageLine, useStageLabel, type QuoteSummary } from "@/components/messages/progress";
 
 const DETAILS_KEY = "sefikh-message-details";
 const DETAILS_EVENT = "sefikh-message-details";
@@ -42,13 +43,16 @@ type ListItem = {
 };
 type AttachmentT = { id: string; name: string; mime: string; size: number; url: string; width: number | null; height: number | null };
 type QuoteCardT = { id: string; number: string; status: string; totalTtc: number; event: "sent" | "accepted" | "declined" };
-type Msg = { id: string; body: string; createdAt: string; mine: boolean; colleague?: string | null; senderName: string; attachments: AttachmentT[]; nonce?: string; pending?: boolean; failed?: boolean; quote?: QuoteCardT | null };
+type Msg = { id: string; body: string; createdAt: string; mine: boolean; colleague?: string | null; senderName: string; attachments: AttachmentT[]; nonce?: string; pending?: boolean; failed?: boolean; quote?: QuoteCardT | null; stage?: string | null; stageEvent?: string | null };
+type ProgressT = { stage: string; stageAt: string; validatedAt: string | null } | null;
 type Detail = {
   id: string;
   side: "client" | "pro";
   subject: string | null;
   archived: boolean;
   project: { id: string; title: string; city: string | null; country: string | null; budget: string | null; timeline: string | null } | null;
+  progress: ProgressT;
+  quotes: QuoteSummary;
   other: { userId: string; name: string; contactName?: string; avatarKey: string | null; href: string | null; location: string; email: string | null; phone: string | null; role: string };
 };
 type FileRow = AttachmentT & { conversationId: string; with: string; createdAt: string };
@@ -242,6 +246,12 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
   const live = useRealtimeConnected();
 
   /** Ajoute les nouveaux messages reçus (temps réel ou rattrapage), sans doublon. */
+  /** Relit l'avancement et les devis (après une carte d'étape reçue ou envoyée). */
+  const reloadDetail = useCallback(async () => {
+    const res = await fetch(`/api/conversations/${id}?detail=1`, { cache: "no-store" });
+    if (res.ok) setDetail((await res.json()).conversation);
+  }, [id]);
+
   const appendIncoming = useCallback((incoming: Msg[]) => {
     setMessages((prev) => {
       let next = prev;
@@ -255,7 +265,8 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
     });
     const last = incoming.at(-1);
     if (last && (!lastAt.current || last.createdAt > lastAt.current)) lastAt.current = last.createdAt;
-  }, []);
+    if (incoming.some((m) => m.stage)) void reloadDetail();
+  }, [reloadDetail]);
 
   /** Récupère ce qui a pu être manqué (chargement, reconnexion, mode dégradé sans temps réel). */
   const catchUp = useCallback(async () => {
@@ -376,6 +387,20 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
     return true;
   }
 
+  const [progressBusy, setProgressBusy] = useState(false);
+  async function progressAction(payload: { action: "stage"; stage: string } | { action: "validate" }) {
+    setProgressBusy(true);
+    const res = await fetch(`/api/conversations/${id}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    setProgressBusy(false);
+    if (!res.ok) return setError(data.error ?? "Something went wrong.");
+    setError(null);
+    stickToBottom.current = true;
+    if (data.message) appendIncoming([data.message]);
+    else void reloadDetail();
+    onChanged();
+  }
+
   async function toggleArchive() {
     if (!detail) return;
     await fetch(`/api/conversations/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived: !detail.archived }) });
@@ -425,6 +450,8 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
           )}
         </header>
 
+        {detail && <ProgressStrip detail={detail} busy={progressBusy} onAction={progressAction} />}
+
         <div
           ref={scroller}
           onScroll={(e) => {
@@ -454,7 +481,7 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
                         ))}
                       </div>
                     )}
-                    {m.quote ? <QuoteCard quote={m.quote} mine={m.mine} /> : m.body && <MessageBody message={m} />}
+                    {m.stage ? <StageCard message={m} /> : m.quote ? <QuoteCard quote={m.quote} mine={m.mine} /> : m.body && <MessageBody message={m} />}
                     <p className={cn("mt-1 flex items-center gap-1 text-[10.5px] text-muted", m.mine && "justify-end")}>
                       {m.failed ? <span className="text-danger">{tr("Not sent")}</span> : tr.date(m.createdAt, { hour: "2-digit", minute: "2-digit" })}
                       {m.mine && m.id === lastMine?.id && (otherReadAt && otherReadAt >= m.createdAt ? <CheckCheck className="size-3.5 text-brass" aria-label={tr("Read")} /> : <Check className="size-3.5" aria-label={tr("Sent")} />)}
@@ -749,5 +776,52 @@ function MessageBody({ message }: { message: Msg }) {
       <div className={cn("whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed", message.mine ? "rounded-br-md bg-ink text-paper" : "rounded-bl-md border border-line bg-paper")}>{state.translated?.body ?? message.body}</div>
       {!message.mine && <TranslateButton state={state} sourceText={message.body} className="mt-1 text-muted" />}
     </>
+  );
+}
+
+/** Bandeau d'avancement sous l'en-tête : étape de l'artisan, devis, et l'action attendue de chacun. */
+function ProgressStrip({ detail, busy, onAction }: { detail: Detail; busy: boolean; onAction: (p: { action: "stage"; stage: string } | { action: "validate" }) => void }) {
+  const tr = useT();
+  const [open, setOpen] = useState(false);
+  const p = detail.progress;
+  return (
+    <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-line bg-paper px-4 py-2.5 sm:px-6">
+      <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-brass">{tr("Progress")}</span>
+      <StageLine stage={p?.stage ?? null} validatedAt={p?.validatedAt ?? null} />
+      <QuoteLine quotes={detail.quotes} />
+      <span className="ml-auto flex gap-2">
+        {detail.side === "client" && p && !p.validatedAt && (
+          <button onClick={() => onAction({ action: "validate" })} disabled={busy} className="inline-flex h-8 items-center gap-1.5 bg-ink px-3 font-mono text-[10.5px] uppercase tracking-[0.06em] text-paper hover:bg-brass disabled:opacity-40">
+            <Check className="size-3.5" /> {tr("Validate")}
+          </button>
+        )}
+        {detail.side === "pro" && (
+          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex h-8 items-center border border-ink/30 px-3 font-mono text-[10.5px] uppercase tracking-[0.06em] hover:border-brass hover:text-brass">
+            {tr("Update my progress")}
+          </button>
+        )}
+      </span>
+      {open && detail.side === "pro" && (
+        <div className="absolute right-4 top-full z-30 mt-1 w-[min(90vw,320px)] border border-line bg-paper p-4 shadow-2xl sm:right-6">
+          <p className="mb-3 text-[12.5px] text-muted">{tr("Tell the architect where you are: each stage is validated by them.")}</p>
+          <StageButtons current={p?.stage ?? null} busy={busy} onPick={(stage) => { setOpen(false); onAction({ action: "stage", stage }); }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Carte d'étape dans la conversation : annoncée par l'artisan, ou validée par l'architecte. */
+function StageCard({ message }: { message: Msg }) {
+  const tr = useT();
+  const label = useStageLabel();
+  const validated = message.stageEvent === "VALIDATED";
+  return (
+    <div className={cn("w-72 max-w-full border p-4", validated ? "border-success/40 bg-paper" : "border-brass/30 bg-brass-light", message.mine && "ml-auto")}>
+      <span className={cn("flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.06em]", validated ? "text-success" : "text-brass")}>
+        {validated ? <CheckCheck className="size-3.5" /> : <Hammer className="size-3.5" />} {validated ? tr("Stage validated by the architect") : tr("Progress update")}
+      </span>
+      <span className="mt-2 block text-[14.5px] font-medium leading-snug">{label(message.stage!)}</span>
+    </div>
   );
 }

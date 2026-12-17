@@ -56,6 +56,8 @@ export async function eventsSince(userId: string, since: Date, workspaceId: stri
       senderName: m.sender.name,
       attachments: m.attachments.map((a) => ({ id: a.id, name: a.name, mime: a.mime, size: a.size, url: `/files/${a.key}`, width: a.width, height: a.height })),
       quote: wireQuote(m, m.conversation.company.userId),
+      stage: m.stage,
+      stageEvent: m.stageEvent,
     },
   };
   });

@@ -1,22 +1,12 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { translatorFor } from "@/i18n/server";
+import { LISTED_COMPANY } from "@/lib/access";
 import { clientSideUserIds } from "@/lib/messaging";
-import { notify } from "@/lib/notifications";
-import { publish } from "@/lib/realtime";
 
 // Groupes de projet : une discussion par projet entre le créatif (architecte, et son équipe Premium),
 // jusqu'à 5 artisans et l'équipe SEFIKH (admins, en lecture, avertis de chaque étape).
 
 export const MAX_GROUP_MAKERS = 5;
-export const GROUP_STAGES = ["STARTED", "IN_PROGRESS", "DONE"] as const;
-export type GroupStage = (typeof GROUP_STAGES)[number];
-export const isGroupStage = (s: unknown): s is GroupStage => GROUP_STAGES.includes(s as GroupStage);
-
-/** Libellé d'une étape (mêmes textes que dans src/components/messages/group-chat.tsx). */
-export function stageText(tr: (k: string) => string, stage: string) {
-  return stage === "STARTED" ? tr("OK, I'm working on the project") : stage === "IN_PROGRESS" ? tr("I'm currently making the project") : tr("My part of the project is finished");
-}
 
 type Me = { id: string; role: string; workspaceId: string; company?: { id: string } | null };
 export type GroupRole = "client" | "pro" | "admin";
@@ -54,34 +44,20 @@ export async function groupParticipants(group: { project: { ownerId: string }; m
   return { client, makers: group.members.map((m) => m.company.userId), admins: admins.map((a) => a.id) };
 }
 
-/** Prévient des utilisateurs (notification dans le site, une seule non lue par groupe et par personne). */
-export async function notifyGroup(userIds: string[], groupId: string, build: (tr: ReturnType<typeof translatorFor>) => { title: string; body?: string }, opts: { dedupe?: boolean } = {}) {
-  const link = groupLink(groupId);
-  const users = await db.user.findMany({ where: { id: { in: [...new Set(userIds)] } }, select: { id: true, locale: true } });
-  for (const u of users) {
-    if (opts.dedupe && (await db.notification.findFirst({ where: { userId: u.id, link, readAt: null } }))) continue;
-    await notify(u.id, { type: "MESSAGE", link, ...build(translatorFor(u.locale)) });
-  }
-  publish(users.map((u) => u.id), { type: "conversations" });
+/** Artisans que le créatif peut ajouter : tous les ateliers en ligne. */
+export async function eligibleCompanyIds() {
+  const companies = await db.company.findMany({ where: LISTED_COMPANY, select: { id: true } });
+  return new Set(companies.map((c) => c.id));
 }
 
-/** Artisans que le créatif peut ajouter : ceux avec qui son espace a déjà une conversation. */
-export async function eligibleCompanyIds(workspaceId: string) {
-  const convs = await db.conversation.findMany({ where: { clientId: workspaceId }, select: { companyId: true } });
-  return new Set(convs.map((c) => c.companyId));
-}
-
-/** Artisans proposés au créatif : ceux du projet d'abord, puis les autres conversations. */
+/** Artisans proposés au créatif : ceux du projet d'abord, puis ceux déjà contactés, puis tous les autres. */
 export async function eligibleCompanies(workspaceId: string, projectId: string) {
-  const convs = await db.conversation.findMany({
-    where: { clientId: workspaceId },
-    orderBy: { lastMessageAt: "desc" },
-    select: { projectId: true, company: { select: { id: true, name: true } } },
-  });
-  const seen = new Map<string, { id: string; name: string; onProject: boolean }>();
-  for (const c of convs) {
-    const prev = seen.get(c.company.id);
-    seen.set(c.company.id, { ...c.company, onProject: (prev?.onProject ?? false) || c.projectId === projectId });
-  }
-  return [...seen.values()].sort((a, b) => Number(b.onProject) - Number(a.onProject));
+  const [companies, convs] = await Promise.all([
+    db.company.findMany({ where: LISTED_COMPANY, orderBy: { name: "asc" }, select: { id: true, name: true, kind: true, city: true, country: true } }),
+    db.conversation.findMany({ where: { clientId: workspaceId }, select: { projectId: true, companyId: true } }),
+  ]);
+  const rank = (id: string) => (convs.some((c) => c.companyId === id && c.projectId === projectId) ? 2 : convs.some((c) => c.companyId === id) ? 1 : 0);
+  return companies
+    .map((c) => ({ id: c.id, name: c.name, detail: [c.city, c.country].filter(Boolean).join(", "), kind: c.kind, rank: rank(c.id) }))
+    .sort((a, b) => b.rank - a.rank);
 }

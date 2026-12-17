@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCheck, Download, FileSignature, FileText, MessageCircle, Pencil, Sparkles, Users } from "lucide-react";
+import { CheckCheck, Download, FileSignature, FileText, Hammer, MessageCircle, Pencil, Sparkles, Users } from "lucide-react";
+import { quoteSummary } from "@/lib/progress";
+import { QuoteLine, StageLine } from "@/components/messages/progress";
 import { eligibleCompanies } from "@/lib/groups";
 import { GroupMembersForm } from "@/components/messages/group-members-form";
 import { createGroupAction } from "@/app/(app)/messages/groups/actions";
@@ -31,11 +33,12 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
     where: { id, ownerId: user.workspaceId },
     include: {
       files: { orderBy: { createdAt: "desc" } },
-      group: { select: { id: true, name: true, members: { select: { stage: true, validatedAt: true, company: { select: { name: true } } } } } },
+      group: { select: { id: true, name: true, members: { select: { companyId: true, company: { select: { name: true } } } } } },
+      progress: { select: { companyId: true, stage: true, stageAt: true, validatedAt: true } },
       conversations: {
         orderBy: { lastMessageAt: "desc" },
         include: {
-          company: { select: { name: true, slug: true } },
+          company: { select: { id: true, name: true, slug: true } },
           messages: { orderBy: { createdAt: "desc" }, take: 1 },
           quotes: { where: { status: { not: "DRAFT" } }, orderBy: { createdAt: "desc" }, select: { id: true, number: true, status: true, totalTtc: true, issuerSignedAt: true, respondedAt: true } },
         },
@@ -48,6 +51,16 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const matches = access ? (await runSearch(projectQuery(p))).results.slice(0, 8) : [];
   const conversations = access ? p.conversations : [];
   const groupCompanies = access && !p.group ? await eligibleCompanies(user.workspaceId, p.id) : [];
+  // Avancement : chaque artisan du projet (discussion individuelle ou groupe), son étape et ses devis.
+  const makers = new Map<string, { name: string; conversationId: string | null }>();
+  for (const c of conversations) if (!makers.has(c.company.id)) makers.set(c.company.id, { name: c.company.name, conversationId: c.id });
+  for (const m of access ? (p.group?.members ?? []) : []) if (!makers.has(m.companyId)) makers.set(m.companyId, { name: m.company.name, conversationId: null });
+  const progressRows = [...makers].map(([companyId, m]) => {
+    const pr = p.progress.find((x) => x.companyId === companyId);
+    const qs = conversations.filter((c) => c.company.id === companyId).flatMap((c) => c.quotes);
+    return { companyId, ...m, stage: pr?.stage ?? null, validatedAt: pr?.validatedAt?.toISOString() ?? null, quotes: quoteSummary(qs) };
+  });
+  const finished = progressRows.filter((r) => r.stage === "DONE" && r.validatedAt).length;
   // Suivi des devis du projet : signé des deux côtés = « Bon pour accord » du client + signature de l'artisan.
   const quotes = conversations.flatMap((c) => c.quotes.map((q) => ({ ...q, company: c.company.name })));
   const quoteState = (q: (typeof quotes)[number]) =>
@@ -139,14 +152,35 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
               )}
             </ul>
           </Card>
+          {access && progressRows.length > 0 && (
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <Hammer className="size-4 text-brass" /> {" "}{tr("Project progress")}
+                <span className="ml-auto text-[12px] font-normal text-muted">{tr("{done}/{total} finished", { done: finished, total: progressRows.length })}</span>
+              </h2>
+              <ul className="mt-3 divide-y divide-line">
+                {progressRows.map((r) => (
+                  <li key={r.companyId} className="space-y-1 py-3">
+                    {r.conversationId ? (
+                      <Link href={`/messages?c=${r.conversationId}`} className="text-[13.5px] font-medium hover:underline">{r.name}</Link>
+                    ) : (
+                      <p className="text-[13.5px] font-medium">{r.name}</p>
+                    )}
+                    <StageLine stage={r.stage} validatedAt={r.validatedAt} />
+                    <QuoteLine quotes={r.quotes} />
+                  </li>
+                ))}
+              </ul>
+              {progressRows.some((r) => r.stage && !r.validatedAt) && <p className="mt-2 text-[12.5px] text-brass">{tr("Validate the stages from the conversation or the project group.")}</p>}
+            </Card>
+          )}
           {access && (
             <Card className="p-6">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
                 <Users className="size-4 text-brass" /> {" "}{tr("Project group")}</h2>
               {p.group ? (
                 <>
-                  <p className="mt-2 text-[13px] text-muted">{tr("{done}/{total} finished", { done: p.group.members.filter((m) => m.stage === "DONE" && m.validatedAt).length, total: p.group.members.length })} · {p.group.members.map((m) => m.company.name).join(", ")}</p>
-                  {p.group.members.some((m) => m.stage && !m.validatedAt) && <p className="mt-1 text-[13px] text-brass">{tr("{count} stage(s) to validate", { count: p.group.members.filter((m) => m.stage && !m.validatedAt).length })}</p>}
+                  <p className="mt-2 text-[13px] text-muted">{p.group.members.map((m) => m.company.name).join(", ")}</p>
                   <ButtonLink href={`/messages/groups/${p.group.id}`} variant="secondary" size="sm" className="mt-4">{tr("Open the group")}</ButtonLink>
                 </>
               ) : (

@@ -5,6 +5,7 @@ import { canContactMakers, getConversationForUser, markConversationRead, otherUs
 import { isOnline } from "@/lib/realtime";
 import { getPlan, limitsFor } from "@/lib/plans";
 import { QUOTE_SELECT, wireQuote } from "@/lib/quotes-server";
+import { getProgress, quoteSummary } from "@/lib/progress";
 
 /** Détail d'une conversation + messages. `?after=<ISO>` pour ne récupérer que les nouveaux (polling). */
 export async function GET(request: Request, ctx: RouteContext<"/api/conversations/[id]">) {
@@ -32,6 +33,13 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
   const otherId = otherUserId(conv, side);
   // Les coordonnées d'un atelier ne sont jamais transmises aux clients (seulement à l'équipe SEFIKH).
   const showContact = side === "pro" || me.role === "ADMIN";
+  // Avancement de l'artisan (sur le projet de la conversation, sinon sur la conversation) et état des devis.
+  const [progress, quotes] = after
+    ? [undefined, undefined]
+    : await Promise.all([
+        getProgress({ companyId: conv.companyId, projectId: conv.projectId, conversationId: conv.id }),
+        db.quote.findMany({ where: { conversationId: id, status: { not: "DRAFT" } }, select: { status: true, issuerSignedAt: true } }),
+      ]);
 
   return NextResponse.json({
     conversation: after
@@ -42,6 +50,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
           subject: conv.subject,
           archived: side === "client" ? conv.clientArchived : conv.proArchived,
           project: conv.project,
+          progress,
+          quotes: quotes ? quoteSummary(quotes) : undefined,
           other:
             side === "client"
               ? { userId: otherId, name: conv.company.name, avatarKey: conv.company.logoKey, href: `/makers/${conv.company.slug}`, location: [conv.company.city, conv.company.country].filter(Boolean).join(", "), email: showContact ? conv.company.publicEmail : null, phone: showContact ? conv.company.phone : null, role: "Maker" }
@@ -59,6 +69,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
       senderName: m.sender.name,
       attachments: m.attachments.map((a) => ({ id: a.id, name: a.name, mime: a.mime, size: a.size, url: `/files/${a.key}`, width: a.width, height: a.height })),
       quote: wireQuote(m, conv.company.userId),
+      stage: m.stage,
+      stageEvent: m.stageEvent,
     })),
   });
 }
