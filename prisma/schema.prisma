@@ -310,6 +310,8 @@ model Message {
   // Carte d'avancement : étape annoncée par l'artisan (stageEvent POSTED) ou validée par l'architecte (VALIDATED).
   stage          String?
   stageEvent     String?
+  // Carte de demande : le client demande un devis à l'artisan (QUOTE_REQUEST), avec sa note éventuelle dans body.
+  request        String?
 
   attachments Attachment[]
 

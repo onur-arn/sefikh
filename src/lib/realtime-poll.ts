@@ -58,6 +58,7 @@ export async function eventsSince(userId: string, since: Date, workspaceId: stri
       quote: wireQuote(m, m.conversation.company.userId),
       stage: m.stage,
       stageEvent: m.stageEvent,
+      request: m.request,
     },
   };
   });

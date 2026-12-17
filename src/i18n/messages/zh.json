@@ -1856,5 +1856,14 @@
 "The projects shown in the Journal. Free accounts can open them, with the names of the makers and the architect blurred.": "期刊中展示的项目。免费账户可以打开，但工匠和建筑师的名称会被模糊处理。",
 "Uploading {current}/{total}…": "正在上传 {current}/{total}…",
 "View in the Journal": "在期刊中查看",
-"{count} photo(s)": "{count} 张照片"
+"{count} photo(s)": "{count} 张照片",
+"Create the quote": "创建报价单",
+"Details for the quote (optional): quantities, dimensions, deadline…": "报价说明（可选）：数量、尺寸、期限…",
+"Only the client can request a quote.": "只有客户可以请求报价。",
+"Quote request": "报价请求",
+"Send the request": "发送请求",
+"The client asks you for a quote.": "客户请您提供报价。",
+"The maker is notified and can prepare the quote directly in this conversation.": "工匠会收到通知，并可直接在此对话中准备报价单。",
+"You asked the maker for a quote.": "您已向工匠请求报价。",
+"{name} asks you for a quote": "{name} 请您提供报价"
 }

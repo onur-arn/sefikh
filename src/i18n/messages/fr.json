@@ -1856,5 +1856,14 @@
 "The projects shown in the Journal. Free accounts can open them, with the names of the makers and the architect blurred.": "Les projets affichés dans le Journal. Les comptes gratuits peuvent les ouvrir, avec les noms des artisans et de l'architecte floutés.",
 "Uploading {current}/{total}…": "Envoi {current}/{total}…",
 "View in the Journal": "Voir dans le Journal",
-"{count} photo(s)": "{count} photo(s)"
+"{count} photo(s)": "{count} photo(s)",
+"Create the quote": "Créer le devis",
+"Details for the quote (optional): quantities, dimensions, deadline…": "Précisions pour le devis (facultatif) : quantités, dimensions, délai…",
+"Only the client can request a quote.": "Seul le client peut demander un devis.",
+"Quote request": "Demande de devis",
+"Send the request": "Envoyer la demande",
+"The client asks you for a quote.": "Le client vous demande un devis.",
+"The maker is notified and can prepare the quote directly in this conversation.": "L'artisan est prévenu et peut préparer le devis directement dans cette conversation.",
+"You asked the maker for a quote.": "Vous avez demandé un devis à l'artisan.",
+"{name} asks you for a quote": "{name} vous demande un devis"
 }

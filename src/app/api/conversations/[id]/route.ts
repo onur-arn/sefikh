@@ -71,6 +71,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
       quote: wireQuote(m, conv.company.userId),
       stage: m.stage,
       stageEvent: m.stageEvent,
+      request: m.request,
     })),
   });
 }

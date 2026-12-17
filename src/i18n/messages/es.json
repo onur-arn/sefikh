@@ -1856,5 +1856,14 @@
 "The projects shown in the Journal. Free accounts can open them, with the names of the makers and the architect blurred.": "Los proyectos que se muestran en el Diario. Las cuentas gratuitas pueden abrirlos, con los nombres de los artesanos y del arquitecto difuminados.",
 "Uploading {current}/{total}…": "Subiendo {current}/{total}…",
 "View in the Journal": "Ver en el Diario",
-"{count} photo(s)": "{count} foto(s)"
+"{count} photo(s)": "{count} foto(s)",
+"Create the quote": "Crear el presupuesto",
+"Details for the quote (optional): quantities, dimensions, deadline…": "Detalles para el presupuesto (opcional): cantidades, dimensiones, plazo…",
+"Only the client can request a quote.": "Solo el cliente puede solicitar un presupuesto.",
+"Quote request": "Solicitud de presupuesto",
+"Send the request": "Enviar la solicitud",
+"The client asks you for a quote.": "El cliente te pide un presupuesto.",
+"The maker is notified and can prepare the quote directly in this conversation.": "El artesano recibe un aviso y puede preparar el presupuesto directamente en esta conversación.",
+"You asked the maker for a quote.": "Has pedido un presupuesto al artesano.",
+"{name} asks you for a quote": "{name} te pide un presupuesto"
 }

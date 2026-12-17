@@ -43,7 +43,7 @@ type ListItem = {
 };
 type AttachmentT = { id: string; name: string; mime: string; size: number; url: string; width: number | null; height: number | null };
 type QuoteCardT = { id: string; number: string; status: string; totalTtc: number; event: "sent" | "accepted" | "declined" };
-type Msg = { id: string; body: string; createdAt: string; mine: boolean; colleague?: string | null; senderName: string; attachments: AttachmentT[]; nonce?: string; pending?: boolean; failed?: boolean; quote?: QuoteCardT | null; stage?: string | null; stageEvent?: string | null };
+type Msg = { id: string; body: string; createdAt: string; mine: boolean; colleague?: string | null; senderName: string; attachments: AttachmentT[]; nonce?: string; pending?: boolean; failed?: boolean; quote?: QuoteCardT | null; stage?: string | null; stageEvent?: string | null; request?: string | null };
 type ProgressT = { stage: string; stageAt: string; validatedAt: string | null } | null;
 type Detail = {
   id: string;
@@ -401,6 +401,20 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
     onChanged();
   }
 
+  async function requestQuote(note: string) {
+    const res = await fetch(`/api/conversations/${id}/quote-request`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong.");
+      return false;
+    }
+    setError(null);
+    stickToBottom.current = true;
+    appendIncoming([data.message]);
+    onChanged();
+    return true;
+  }
+
   async function toggleArchive() {
     if (!detail) return;
     await fetch(`/api/conversations/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived: !detail.archived }) });
@@ -438,6 +452,7 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
                   <FileSignature className="size-[18px]" />
                 </Link>
               )}
+              {detail.side === "client" && <QuoteRequestButton onSend={requestQuote} />}
               <button onClick={toggleArchive} className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink" title={detail.archived ? tr("Unarchive") : tr("Archive")} aria-label={detail.archived ? tr("Unarchive") : tr("Archive")}>
                 {detail.archived ? <ArchiveRestore className="size-[18px]" /> : <Archive className="size-[18px]" />}
               </button>
@@ -481,7 +496,7 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
                         ))}
                       </div>
                     )}
-                    {m.stage ? <StageCard message={m} /> : m.quote ? <QuoteCard quote={m.quote} mine={m.mine} /> : m.body && <MessageBody message={m} />}
+                    {m.request === "QUOTE_REQUEST" ? <QuoteRequestCard message={m} conversationId={id} side={detail?.side ?? "client"} /> : m.stage ? <StageCard message={m} /> : m.quote ? <QuoteCard quote={m.quote} mine={m.mine} /> : m.body && <MessageBody message={m} />}
                     <p className={cn("mt-1 flex items-center gap-1 text-[10.5px] text-muted", m.mine && "justify-end")}>
                       {m.failed ? <span className="text-danger">{tr("Not sent")}</span> : tr.date(m.createdAt, { hour: "2-digit", minute: "2-digit" })}
                       {m.mine && m.id === lastMine?.id && (otherReadAt && otherReadAt >= m.createdAt ? <CheckCheck className="size-3.5 text-brass" aria-label={tr("Read")} /> : <Check className="size-3.5" aria-label={tr("Sent")} />)}
@@ -822,6 +837,65 @@ function StageCard({ message }: { message: Msg }) {
         {validated ? <CheckCheck className="size-3.5" /> : <Hammer className="size-3.5" />} {validated ? tr("Stage validated by the architect") : tr("Progress update")}
       </span>
       <span className="mt-2 block text-[14.5px] font-medium leading-snug">{label(message.stage!)}</span>
+    </div>
+  );
+}
+
+/** Bouton du client : demander un devis à l'artisan, avec une note facultative (quantités, délais…). */
+function QuoteRequestButton({ onSend }: { onSend: (note: string) => Promise<boolean> }) {
+  const tr = useT();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex h-9 items-center gap-1.5 border border-ink/30 px-3 font-mono text-[10.5px] uppercase tracking-[0.06em] text-ink hover:border-brass hover:text-brass" title={tr("Request a quote")}>
+        <FileSignature className="size-3.5" /> <span className="hidden sm:inline">{tr("Request a quote")}</span>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-2 w-[min(90vw,340px)] border border-line bg-paper p-4 shadow-2xl">
+          <p className="text-[13.5px] font-medium">{tr("Request a quote")}</p>
+          <p className="mt-1 text-[12.5px] text-muted">{tr("The maker is notified and can prepare the quote directly in this conversation.")}</p>
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} placeholder={tr("Details for the quote (optional): quantities, dimensions, deadline…")} className="field mt-3 resize-none py-2 text-[13.5px]" />
+          <div className="mt-3 flex justify-end gap-2">
+            <button onClick={() => setOpen(false)} className="h-9 px-3 text-[12.5px] text-muted hover:text-ink">{tr("Cancel")}</button>
+            <button
+              disabled={sending}
+              onClick={async () => {
+                setSending(true);
+                const ok = await onSend(note);
+                setSending(false);
+                if (ok) {
+                  setNote("");
+                  setOpen(false);
+                }
+              }}
+              className="inline-flex h-9 items-center bg-ink px-4 font-mono text-[10.5px] uppercase tracking-[0.06em] text-paper hover:bg-brass disabled:opacity-40"
+            >
+              {tr("Send the request")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Carte de demande de devis : l'artisan peut créer le devis d'un clic. */
+function QuoteRequestCard({ message, conversationId, side }: { message: Msg; conversationId: string; side: "client" | "pro" }) {
+  const tr = useT();
+  return (
+    <div className={cn("w-80 max-w-full border border-ink/25 bg-paper p-4", message.mine && "ml-auto")}>
+      <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-brass">
+        <FileSignature className="size-3.5" /> {tr("Quote request")}
+      </span>
+      <span className="mt-2 block text-[14.5px] font-medium leading-snug">{side === "pro" ? tr("The client asks you for a quote.") : tr("You asked the maker for a quote.")}</span>
+      {message.body && <span className="mt-1.5 block whitespace-pre-wrap text-[13.5px] text-ink-soft">{message.body}</span>}
+      {side === "pro" && (
+        <Link href={`/messages/quotes/new?c=${conversationId}`} className="mt-3 inline-flex h-9 items-center gap-1.5 bg-ink px-4 font-mono text-[10.5px] uppercase tracking-[0.06em] text-paper hover:bg-brass">
+          {tr("Create the quote")}
+        </Link>
+      )}
     </div>
   );
 }

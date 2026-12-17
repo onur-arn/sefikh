@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       client: { select: { id: true, name: true, avatarKey: true, clientProfile: { select: { studioName: true } } } },
       company: { select: { id: true, name: true, logoKey: true, slug: true } },
       project: { select: { id: true, title: true } },
-      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, senderId: true, createdAt: true, stageEvent: true, _count: { select: { attachments: true } } } },
+      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, senderId: true, createdAt: true, stageEvent: true, request: true, _count: { select: { attachments: true } } } },
     },
   });
 
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
         other,
         archived: side === "client" ? c.clientArchived : c.proArchived,
         unread: !!last && last.senderId !== me.id && (!readAt || readAt < c.lastMessageAt),
-        lastMessage: last ? { body: last.body || (last.stageEvent === "VALIDATED" ? "Stage validated by the architect" : last.stageEvent ? "Progress update" : last._count.attachments ? "📎 Attachment" : ""), mine: last.senderId === me.id, at: last.createdAt } : null,
+        lastMessage: last ? { body: (last.request === "QUOTE_REQUEST" ? "Quote request" : "") || last.body || (last.stageEvent === "VALIDATED" ? "Stage validated by the architect" : last.stageEvent ? "Progress update" : last._count.attachments ? "📎 Attachment" : ""), mine: last.senderId === me.id, at: last.createdAt } : null,
         lastMessageAt: c.lastMessageAt,
       };
     })
