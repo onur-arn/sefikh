@@ -60,6 +60,7 @@
     "node": ">=20.9"
   },
   "overrides": {
-    "sharp": "$sharp"
+    "sharp": "$sharp",
+    "zod": "$zod"
   }
 }
