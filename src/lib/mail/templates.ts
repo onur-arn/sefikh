@@ -177,3 +177,20 @@ export function teamInviteTemplate(opts: { inviterName: string; token: string; h
     }),
   };
 }
+
+/** Devis signé par les deux parties : le document final est prêt à télécharger. */
+export function quoteSignedTemplate(opts: { recipientName: string; number: string; otherName: string; quoteId: string }, locale?: string | null) {
+  const tr = translatorFor(locale);
+  return {
+    subject: tr("Quote {number} signed by both parties", { number: opts.number }),
+    ...layout(tr, {
+      heading: tr("Quote {number} signed by both parties", { number: opts.number }),
+      intro: [
+        tr("Hello {recipientName},", { recipientName: opts.recipientName }),
+        tr("Quote {number} with {name} is now signed by both parties. You can download the signed quote as a PDF.", { number: opts.number, name: opts.otherName }),
+      ],
+      cta: { label: tr("See and download the signed quote"), url: `${env.appUrl}/messages/quotes/${opts.quoteId}` },
+      outro: [tr("You can also find it at any time in the follow-up of your project and in the conversation.")],
+    }),
+  };
+}

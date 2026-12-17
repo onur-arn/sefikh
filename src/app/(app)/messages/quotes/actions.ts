@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
-import { getConversationForUser, notifyNewMessage, otherUserId } from "@/lib/messaging";
+import { clientSideUserIds, getConversationForUser, notifyNewMessage, otherUserId } from "@/lib/messaging";
+import { sendEmail } from "@/lib/mail";
+import { quoteSignedTemplate } from "@/lib/mail/templates";
 import { publish } from "@/lib/realtime";
 import { notify } from "@/lib/notifications";
 import { translatorFor } from "@/i18n/server";
@@ -105,6 +107,19 @@ export async function saveQuoteAction(_: State, formData: FormData): Promise<Sta
   redirect(`/messages/quotes/${id}`);
 }
 
+/** Devis signé des deux côtés (bon pour accord du client + signature de l'artisan) : chacun est prévenu et reçoit le lien du PDF signé. */
+async function notifyFullySigned(conv: Conv, quote: { id: string; number: string }) {
+  const clientIds = await clientSideUserIds(conv.client.id);
+  const people = await db.user.findMany({ where: { id: { in: [...clientIds, conv.company.userId] } } });
+  for (const person of people) {
+    const isPro = person.id === conv.company.userId;
+    const otherName = isPro ? conv.client.clientProfile?.studioName || conv.client.name : conv.company.name;
+    const tr = translatorFor(person.locale);
+    await notify(person.id, { type: "MESSAGE", title: tr("Quote {number} signed by both parties", { number: quote.number }), body: otherName, link: `/messages/quotes/${quote.id}` });
+    if (person.notifyByEmail) await sendEmail({ to: person.email, ...quoteSignedTemplate({ recipientName: person.name, number: quote.number, otherName, quoteId: quote.id }, person.locale) });
+  }
+}
+
 /** Réponse du client : « Bon pour accord » (nom et fonction obligatoires) ou refus. */
 export async function respondQuoteAction(_: State, formData: FormData): Promise<State> {
   const me = await requireUser();
@@ -120,6 +135,7 @@ export async function respondQuoteAction(_: State, formData: FormData): Promise<
     if (formData.get("agree") !== "on") return { error: "Tick « Approved » to accept the quote." };
     await db.quote.update({ where: { id: quote.id }, data: { status: "ACCEPTED", respondedAt: new Date(), acceptedName: name } });
     await postQuoteMessage(me, found.conv, "client", quote, "accepted");
+    if (quote.issuerSignedAt) await notifyFullySigned(found.conv, quote);
   } else {
     const reason = String(formData.get("reason") ?? "").trim().slice(0, 1000) || null;
     await db.quote.update({ where: { id: quote.id }, data: { status: "DECLINED", respondedAt: new Date(), declineReason: reason } });
@@ -147,6 +163,7 @@ export async function signQuoteAction(_: State, formData: FormData): Promise<Sta
     const tr = translatorFor(client.locale);
     await notify(clientId, { type: "MESSAGE", title: tr("Quote {number} signed by {name}", { number: quote.number, name: found.conv.company.name }), link: `/messages/quotes/${quote.id}` });
   }
+  if (quote.status === "ACCEPTED") await notifyFullySigned(found.conv, quote);
   redirect(`/messages/quotes/${quote.id}`);
 }
 

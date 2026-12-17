@@ -8,7 +8,7 @@ import { ArrowDown, ArrowUp, Check, ImagePlus, Star, Trash2 } from "lucide-react
 import { cn, fileUrl } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
-type Item = { id: string; key: string; thumbKey: string | null; width: number; height: number; title: string | null; description: string | null; projectName: string | null; location: string | null; year: number | null; position: number; status?: string; reviewNote?: string | null };
+type Item = { id: string; key: string; thumbKey: string | null; width: number; height: number; title: string | null; description: string | null; projectName: string | null; architect?: string | null; location: string | null; year: number | null; position: number; status?: string; reviewNote?: string | null };
 type Upload = { name: string; status: "uploading" | "error"; error?: string };
 
 export function PortfolioManager({ initialItems, limit }: { initialItems: Item[]; limit: number }) {
@@ -108,7 +108,7 @@ export function PortfolioManager({ initialItems, limit }: { initialItems: Item[]
 
 function PortfolioItem({ item, index, total, onMove, onRemove }: { item: Item; index: number; total: number; onMove: (id: string, d: "up" | "down" | "first") => void; onRemove: (id: string) => void }) {
   const tr = useT();
-  const initial = { title: item.title ?? "", description: item.description ?? "", projectName: item.projectName ?? "", location: item.location ?? "", year: item.year ? String(item.year) : "" };
+  const initial = { title: item.title ?? "", description: item.description ?? "", projectName: item.projectName ?? "", architect: item.architect ?? "", location: item.location ?? "", year: item.year ? String(item.year) : "" };
   const [form, setForm] = useState(initial);
   const [base, setBase] = useState(initial);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
@@ -162,6 +162,7 @@ function PortfolioItem({ item, index, total, onMove, onRemove }: { item: Item; i
           <input value={form.location} onChange={set("location")} placeholder={tr("Location")} className="field py-2 text-[13px]" aria-label={tr("Location")} />
           <input value={form.year} onChange={set("year")} placeholder={tr("Year")} inputMode="numeric" className="field py-2 text-[13px]" aria-label={tr("Year")} />
         </div>
+        <input value={form.architect} onChange={set("architect")} placeholder={tr("Architect / agency of the project")} className="field py-2 text-[13px]" aria-label={tr("Architect / agency of the project")} />
         <div className="flex justify-end">
           <button onClick={save} disabled={!dirty || state === "saving"} className="flex items-center gap-1.5 rounded-sm bg-ink px-4 py-1.5 text-[12.5px] font-medium text-paper disabled:opacity-30">
             {state === "saved" ? <><Check className="size-3.5" /> {" "}{tr("Saved")}</> : state === "saving" ? tr("Saving…") : tr("Save details")}

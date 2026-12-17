@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText, MessageCircle, Pencil, Sparkles } from "lucide-react";
+import { CheckCheck, Download, FileSignature, FileText, MessageCircle, Pencil, Sparkles, Users } from "lucide-react";
+import { eligibleCompanies } from "@/lib/groups";
+import { GroupMembersForm } from "@/components/messages/group-members-form";
+import { createGroupAction } from "@/app/(app)/messages/groups/actions";
 import { requireRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { projectQuery } from "@/lib/projects";
@@ -28,7 +31,15 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
     where: { id, ownerId: user.workspaceId },
     include: {
       files: { orderBy: { createdAt: "desc" } },
-      conversations: { orderBy: { lastMessageAt: "desc" }, include: { company: { select: { name: true, slug: true } }, messages: { orderBy: { createdAt: "desc" }, take: 1 } } },
+      group: { select: { id: true, name: true, members: { select: { stage: true, validatedAt: true, company: { select: { name: true } } } } } },
+      conversations: {
+        orderBy: { lastMessageAt: "desc" },
+        include: {
+          company: { select: { name: true, slug: true } },
+          messages: { orderBy: { createdAt: "desc" }, take: 1 },
+          quotes: { where: { status: { not: "DRAFT" } }, orderBy: { createdAt: "desc" }, select: { id: true, number: true, status: true, totalTtc: true, issuerSignedAt: true, respondedAt: true } },
+        },
+      },
     },
   });
   if (!p) notFound();
@@ -36,6 +47,17 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const access = canSeeMakers(user);
   const matches = access ? (await runSearch(projectQuery(p))).results.slice(0, 8) : [];
   const conversations = access ? p.conversations : [];
+  const groupCompanies = access && !p.group ? await eligibleCompanies(user.workspaceId, p.id) : [];
+  // Suivi des devis du projet : signé des deux côtés = « Bon pour accord » du client + signature de l'artisan.
+  const quotes = conversations.flatMap((c) => c.quotes.map((q) => ({ ...q, company: c.company.name })));
+  const quoteState = (q: (typeof quotes)[number]) =>
+    q.status === "ACCEPTED" && q.issuerSignedAt
+      ? { label: tr("Signed by both parties"), tone: "success" as const }
+      : q.status === "ACCEPTED"
+        ? { label: tr("Accepted — awaiting the maker's signature"), tone: "brass" as const }
+        : q.status === "DECLINED"
+          ? { label: tr("Declined"), tone: "danger" as const }
+          : { label: tr("Awaiting your response"), tone: "neutral" as const };
 
   const recap: [string, string | null][] = [
     [tr("Type"), tr(p.projectType)],
@@ -117,6 +139,54 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
               )}
             </ul>
           </Card>
+          {access && (
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <Users className="size-4 text-brass" /> {" "}{tr("Project group")}</h2>
+              {p.group ? (
+                <>
+                  <p className="mt-2 text-[13px] text-muted">{tr("{done}/{total} finished", { done: p.group.members.filter((m) => m.stage === "DONE" && m.validatedAt).length, total: p.group.members.length })} · {p.group.members.map((m) => m.company.name).join(", ")}</p>
+                  {p.group.members.some((m) => m.stage && !m.validatedAt) && <p className="mt-1 text-[13px] text-brass">{tr("{count} stage(s) to validate", { count: p.group.members.filter((m) => m.stage && !m.validatedAt).length })}</p>}
+                  <ButtonLink href={`/messages/groups/${p.group.id}`} variant="secondary" size="sm" className="mt-4">{tr("Open the group")}</ButtonLink>
+                </>
+              ) : (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-[13px] text-ink-soft">{tr("Bring up to 5 makers together in one discussion and follow the progress of each one.")} <span className="font-medium text-brass-dark underline">{tr("Create the group")}</span></summary>
+                  <div className="mt-4">
+                    <GroupMembersForm action={createGroupAction} companies={groupCompanies} hidden={{ projectId: p.id }} defaultName={tr(p.title)} submitLabel={tr("Create the group")} />
+                  </div>
+                </details>
+              )}
+            </Card>
+          )}
+          {quotes.length > 0 && (
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <FileSignature className="size-4 text-brass" /> {" "}{tr("Quotes ({length})", { length: quotes.length })}</h2>
+              <ul className="mt-3 divide-y divide-line">
+                {quotes.map((q) => {
+                  const st = quoteState(q);
+                  const signed = q.status === "ACCEPTED" && !!q.issuerSignedAt;
+                  return (
+                    <li key={q.id} className="py-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <Link href={`/messages/quotes/${q.id}`} className="min-w-0 hover:opacity-75">
+                          <p className="text-[13.5px] font-medium">{q.number} · {q.company}</p>
+                          <p className="text-[12.5px] text-muted">{tr.money(Math.round(q.totalTtc * 100))} {tr("incl. VAT")}</p>
+                        </Link>
+                        <Badge tone={st.tone} className="shrink-0">{signed && <CheckCheck className="size-3" />}{st.label}</Badge>
+                      </div>
+                      {signed && (
+                        <a href={`/api/quotes/${q.id}/pdf`} className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-brass-dark hover:underline">
+                          <Download className="size-3.5" /> {tr("Download the signed quote (PDF)")}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
           <Card className="p-6">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <FileText className="size-4 text-brass" /> {" "}{tr("References & documents ({length})", { length: p.files.length })}</h2>

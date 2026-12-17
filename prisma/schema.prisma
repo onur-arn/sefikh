@@ -14,8 +14,8 @@ datasource db {
 // ───────────────────────────── Comptes & authentification ─────────────────────────────
 
 model User {
-  id               String    @id @default(cuid())
-  email            String    @unique
+  id               String      @id @default(cuid())
+  email            String      @unique
   passwordHash     String
   name             String
   role             String // CLIENT | PRO | ADMIN
@@ -29,29 +29,30 @@ model User {
   // Équipe (offre Premium) : le titulaire possède l'équipe, les invités en sont membres.
   ownedTeam        Team?       @relation("TeamOwner")
   teamMembership   TeamMember?
-  locale           String    @default("en")
+  locale           String      @default("en")
   // Abonnement courant (dénormalisé pour les contrôles d'accès rapides)
-  plan             String    @default("FREE") // voir src/lib/plans.ts
-  stripeCustomerId String?   @unique
-  notifyByEmail    Boolean   @default(true)
+  plan             String      @default("FREE") // voir src/lib/plans.ts
+  stripeCustomerId String?     @unique
+  notifyByEmail    Boolean     @default(true)
   lastSeenAt       DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
-  sessions        Session[]
-  tokens          AuthToken[]
-  clientProfile   ClientProfile?
-  company         Company?
-  projects        Project[]
-  conversations   Conversation[]   @relation("ClientConversations")
-  messages        Message[]
-  notifications   Notification[]
-  savedCompanies  SavedCompany[]
-  searches        SearchLog[]
-  subscriptions   Subscription[]
-  payments        Payment[]
-  profileViews    ProfileView[]
-  documents       Document[]
+  sessions       Session[]
+  tokens         AuthToken[]
+  clientProfile  ClientProfile?
+  company        Company?
+  projects       Project[]
+  conversations  Conversation[] @relation("ClientConversations")
+  messages       Message[]
+  groupMessages  GroupMessage[]
+  notifications  Notification[]
+  savedCompanies SavedCompany[]
+  searches       SearchLog[]
+  subscriptions  Subscription[]
+  payments       Payment[]
+  profileViews   ProfileView[]
+  documents      Document[]
 }
 
 model Session {
@@ -85,23 +86,23 @@ model AuthToken {
 
 /// Parcours « créatif » (architecte, designer, hôtelier, particulier…)
 model ClientProfile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  studioName  String?
-  clientType  String? // PRIVATE | ARCHITECT | INTERIOR_DESIGNER | HOTELIER | RESTAURATEUR | DEVELOPER
-  sector      String?
-  phone       String?
-  street      String?
-  street2     String?
-  city        String?
-  region      String?
-  country     String?
-  website     String?
-  bio         String?
-  keywords    String   @default("[]") // JSON string[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studioName String?
+  clientType String? // PRIVATE | ARCHITECT | INTERIOR_DESIGNER | HOTELIER | RESTAURATEUR | DEVELOPER
+  sector     String?
+  phone      String?
+  street     String?
+  street2    String?
+  city       String?
+  region     String?
+  country    String?
+  website    String?
+  bio        String?
+  keywords   String   @default("[]") // JSON string[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 /// Parcours « pro » : artisan, atelier, fabricant, fournisseur de matériaux
@@ -157,6 +158,7 @@ model Company {
   savedBy       SavedCompany[]
   views         ProfileView[]
   impressions   SearchImpression[]
+  groups        ProjectGroupMember[]
 
   @@index([country, city])
   @@index([published])
@@ -194,6 +196,7 @@ model PortfolioImage {
   title       String?
   description String?
   projectName String?
+  architect   String? // architecte / agence du projet, affiché flouté aux comptes gratuits dans le Journal
   location    String?
   year        Int?
   // Empreintes pour la recherche par image
@@ -243,6 +246,7 @@ model Project {
 
   files         Document[]
   conversations Conversation[]
+  group         ProjectGroup?
 
   @@index([ownerId, status])
 }
@@ -366,13 +370,13 @@ model SearchLog {
 }
 
 model SearchImpression {
-  id          String    @id @default(cuid())
-  searchId    String
-  search      SearchLog @relation(fields: [searchId], references: [id], onDelete: Cascade)
-  companyId   String
-  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  rank        Int
-  createdAt   DateTime  @default(now())
+  id        String    @id @default(cuid())
+  searchId  String
+  search    SearchLog @relation(fields: [searchId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  rank      Int
+  createdAt DateTime  @default(now())
 
   @@index([companyId, createdAt])
 }
@@ -418,14 +422,14 @@ model Subscription {
 }
 
 model Payment {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   amount          Int
-  currency        String   @default("eur")
+  currency        String    @default("eur")
   status          String // PAID | FAILED | REFUNDED
   description     String?
-  stripeInvoiceId String?  @unique
+  stripeInvoiceId String?   @unique
   invoiceUrl      String?
   // Facture SEFIKH (gabarit du modèle) : numéro séquentiel FAC-AAAA-NNNN attribué à la première consultation.
   invoiceNumber   String?
@@ -435,7 +439,7 @@ model Payment {
   customerVat     String? // numéro de TVA saisi au paiement
   periodStart     DateTime?
   periodEnd       DateTime?
-  createdAt       DateTime @default(now())
+  createdAt       DateTime  @default(now())
 
   @@index([userId])
 }
@@ -506,22 +510,22 @@ model DesignChoice {
 
 /// Devis établi par un artisan dans une conversation (lot 2). Contenu complet dans `data` (JSON, voir src/lib/quotes.ts).
 model Quote {
-  id             String       @id @default(cuid())
-  number         String // DEV-2026-001, propre à chaque atelier
-  conversationId String
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  companyId      String
-  status         String       @default("DRAFT") // DRAFT | SENT | ACCEPTED | DECLINED
-  data           String
-  totalTtc       Float        @default(0)
-  sentAt         DateTime?
-  respondedAt    DateTime?
-  acceptedName   String? // « Nom et fonction » saisis par le client au « Bon pour accord »
+  id               String       @id @default(cuid())
+  number           String // DEV-2026-001, propre à chaque atelier
+  conversationId   String
+  conversation     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  companyId        String
+  status           String       @default("DRAFT") // DRAFT | SENT | ACCEPTED | DECLINED
+  data             String
+  totalTtc         Float        @default(0)
+  sentAt           DateTime?
+  respondedAt      DateTime?
+  acceptedName     String? // « Nom et fonction » saisis par le client au « Bon pour accord »
   issuerSignedName String? // signature en ligne de l'émetteur (artisan), après l'envoi
   issuerSignedAt   DateTime?
-  declineReason  String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  declineReason    String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   messages Message[]
 
@@ -565,4 +569,52 @@ model TeamInvite {
 
   @@index([teamId])
   @@index([email])
+}
+
+// ───────────────────────────── Groupes de projet ─────────────────────────────
+// Discussion commune à un projet client : le créatif (et son équipe), jusqu'à 5 artisans, les admins en lecture.
+// Les artisans y publient l'avancement de leur part ; l'architecte valide chaque étape.
+
+model ProjectGroup {
+  id            String   @id @default(cuid())
+  projectId     String   @unique
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name          String
+  createdById   String
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  members  ProjectGroupMember[]
+  messages GroupMessage[]
+}
+
+model ProjectGroupMember {
+  id          String       @id @default(cuid())
+  groupId     String
+  group       ProjectGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  companyId   String
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  stage       String? // dernière étape annoncée : STARTED | IN_PROGRESS | DONE
+  stageAt     DateTime?
+  validatedAt DateTime? // l'architecte a validé la dernière étape annoncée
+  createdAt   DateTime     @default(now())
+
+  @@unique([groupId, companyId])
+  @@index([companyId])
+}
+
+model GroupMessage {
+  id          String       @id @default(cuid())
+  groupId     String
+  group       ProjectGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  companyId   String? // message d'un artisan : son atelier
+  body        String
+  stage       String? // étape d'avancement annoncée (carte à valider)
+  validatedAt DateTime?
+  validatedBy String?
+  createdAt   DateTime     @default(now())
+
+  @@index([groupId, createdAt])
 }

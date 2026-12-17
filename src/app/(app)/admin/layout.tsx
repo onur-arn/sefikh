@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/makers", tr("Makers")],
     ["/admin/emails", "E-mails"],
     ["/admin/requests", tr("Contact requests")],
+    ["/messages/groups", tr("Project groups")],
     ["/admin/connexions", "Connexions"],
   ] as const;
   return (

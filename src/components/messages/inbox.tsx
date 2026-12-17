@@ -128,6 +128,9 @@ export function Inbox({ initialId, me }: { initialId: string | null; me: { id: s
             {tab === t && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-brass" />}
           </button>
         ))}
+        <Link href="/messages/groups" className="py-3.5 text-[13.5px] font-medium text-muted hover:text-ink">
+          {tr("Project groups")}
+        </Link>
       </div>
 
       {tab === "files" ? (

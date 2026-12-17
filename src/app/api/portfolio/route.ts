@@ -41,7 +41,7 @@ export async function POST(request: Request) {
         position: count,
         status: "PENDING", // visible après validation par l'équipe (sous 72 h)
       },
-      select: { id: true, key: true, thumbKey: true, width: true, height: true, title: true, description: true, projectName: true, location: true, year: true, position: true, status: true, reviewNote: true },
+      select: { id: true, key: true, thumbKey: true, width: true, height: true, title: true, description: true, projectName: true, architect: true, location: true, year: true, position: true, status: true, reviewNote: true },
     });
     await alertModeration();
     return NextResponse.json({ item }, { status: 201 });

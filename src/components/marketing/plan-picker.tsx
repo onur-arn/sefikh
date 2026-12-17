@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LAUNCH_DISCOUNT, launchOfferActive, planName, planPrice, PLANS, type Audience, type PlanId, type Term } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
@@ -28,6 +28,8 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const termsRef = useRef<HTMLLabelElement>(null);
   const router = useRouter();
   const wrongAudience = loggedInRole && loggedInRole !== "ADMIN" && (loggedInRole === "PRO" ? "PRO" : "CLIENT") !== audience;
   // Centimes affichés seulement s'il y en a, et alors toujours sur deux chiffres (119,20 €).
@@ -39,7 +41,14 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
     if (!loggedInRole) return router.push(`/register?role=${audience === "PRO" ? "pro" : "creative"}&plan=${id}`);
     if (price === 0) return router.push("/dashboard");
     // Acceptation expresse des CGV et des CGU avant toute souscription (CGV art. 2.3).
-    if (!accepted) return setError("Please accept the terms of sale to subscribe.");
+    if (!accepted) {
+      // Remonte jusqu'à la case des conditions et la met en évidence, pour que le client comprenne pourquoi rien ne se passe.
+      setError("Please accept the terms of sale to subscribe.");
+      setNudge(true);
+      termsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      termsRef.current?.querySelector("input")?.focus({ preventScroll: true });
+      return;
+    }
     setBusy(id);
     const res = await fetch("/api/billing/checkout", {
       method: "POST",
@@ -83,6 +92,11 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
             tr("Legal structure"),
           )}
       </div>
+      {!launchOfferActive() && (
+        <p className="mt-4 text-center text-[13px] text-ink-soft">
+          <span className="text-brass">{tr("Annual billing")}</span> · {tr("2 months free: you pay 10 months instead of 12.")}
+        </p>
+      )}
       {launchOfferActive() && (
         <p className="mt-4 text-center text-[13px] text-ink-soft">
           <span className="text-brass">{tr("Launch offer")}</span> · {tr("{months} months free on your first year with annual billing, for any subscription taken out until 30 June 2027.", { months: LAUNCH_DISCOUNT.months })}
@@ -92,8 +106,8 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
         {tr("Prices include 20% French VAT. Businesses in the EU with a valid VAT number and businesses outside the EU are invoiced excluding VAT.")}
       </p>
       {loggedInRole && !wrongAudience && (
-        <label className="mx-auto mt-5 flex max-w-xl items-start justify-center gap-3 text-[13px] text-ink-soft">
-          <input type="checkbox" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); setError(null); }} className="mt-0.5 size-4 shrink-0 accent-ink" />
+        <label ref={termsRef} className={cn("mx-auto mt-5 flex max-w-xl scroll-mt-32 items-start justify-center gap-3 px-3 py-2 text-[13px] text-ink-soft transition", nudge && !accepted && "bg-brass-light ring-1 ring-brass")}>
+          <input type="checkbox" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); setError(null); setNudge(false); }} className="mt-0.5 size-4 shrink-0 accent-ink" />
           <span>
             {tr("I have read and accept the")}{" "}
             <Link href="/legal/sales" target="_blank" className="text-ink underline">{tr("Terms of sale")}</Link>{" "}
@@ -147,7 +161,9 @@ export function PlanPicker({ audience, currentPlan, currentTerm, loggedInRole, i
                       : term === "ANNUAL"
                         ? launchOfferActive()
                           ? tr("First year: {price} € with {months} months free · billed once a year", { price: euros(Math.round(price * (12 - LAUNCH_DISCOUNT.months) / 12 * 100) / 100), months: LAUNCH_DISCOUNT.months })
-                          : tr("Billed once a year · equivalent to {price} € / month", { price: euros(Math.round((price / 12) * 100) / 100) })
+                          : monthly > 0 && monthly * 12 > price
+                            ? tr("Instead of {price} € · {months} months free · billed once a year", { price: euros(monthly * 12), months: Math.round(12 - price / monthly) })
+                            : tr("Billed once a year · equivalent to {price} € / month", { price: euros(Math.round((price / 12) * 100) / 100) })
                         : tr("Cancel at any time")}
                   </p>
                 </div>

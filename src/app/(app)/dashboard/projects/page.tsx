@@ -20,6 +20,12 @@ export default async function ProjectsPage() {
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
     include: { _count: { select: { conversations: true, files: true } } },
   });
+  // Devis signés des deux côtés, par projet.
+  const signedQuotes = await db.quote.findMany({
+    where: { status: "ACCEPTED", issuerSignedAt: { not: null }, conversation: { projectId: { in: projects.map((p) => p.id) } } },
+    select: { conversation: { select: { projectId: true } } },
+  });
+  const signedCount = (id: string) => signedQuotes.filter((q) => q.conversation.projectId === id).length;
   return (
     <>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -57,6 +63,9 @@ export default async function ProjectsPage() {
                     <dd className="mt-0.5">{p._count.conversations}</dd>
                   </div>
                 </dl>
+                {signedCount(p.id) > 0 && (
+                  <Badge tone="success" className="mt-4">{tr("{count} signed quote(s)", { count: signedCount(p.id) })}</Badge>
+                )}
                 <p className="mt-5 text-[11.5px] text-muted">Updated {tr.date(p.updatedAt)}</p>
               </Link>
             </li>

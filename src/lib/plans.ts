@@ -258,8 +258,12 @@ export function isPaid(id: string) {
  *  pour toute souscription jusqu'au 30 juin 2027 inclus (heure de Paris). */
 export const LAUNCH_DISCOUNT = { percent: 16.67, months: 2, endsAt: "2027-07-01T00:00:00+02:00" } as const;
 
+/** Désactivée le 17/12/2026 (demande de la cliente) : le prix annuel compte déjà 2 mois offerts (10 mois payés au lieu de 12),
+ *  pas de remise supplémentaire. Le code de la remise est gardé pour une prochaine offre. */
+export const LAUNCH_OFFER_ENABLED = false;
+
 export function launchOfferActive(now: Date = new Date()) {
-  return now < new Date(LAUNCH_DISCOUNT.endsAt);
+  return LAUNCH_OFFER_ENABLED && now < new Date(LAUNCH_DISCOUNT.endsAt);
 }
 
 /** Prix TTC en euros pour une durée, selon le statut (indépendant ou entreprise). */

@@ -14,6 +14,7 @@ const patchSchema = z.object({
   title: z.string().trim().max(120).nullish(),
   description: z.string().trim().max(1000).nullish(),
   projectName: z.string().trim().max(120).nullish(),
+  architect: z.string().trim().max(120).nullish(),
   location: z.string().trim().max(120).nullish(),
   year: z.coerce.number().int().min(1900).max(2100).nullish().catch(null),
   move: z.enum(["up", "down", "first"]).optional(),
