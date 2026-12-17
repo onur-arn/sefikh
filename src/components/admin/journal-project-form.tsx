@@ -4,10 +4,10 @@ import { useActionState } from "react";
 import { useT } from "@/i18n/client";
 
 type Action = (state: { error?: string; ok?: boolean } | null, formData: FormData) => Promise<{ error?: string; ok?: boolean } | null>;
-type Values = { id?: string; title?: string; location?: string | null; year?: number | null; description?: string | null; makerName?: string | null; architect?: string | null; companyId?: string | null; published?: boolean };
+type Values = { id?: string; title?: string; location?: string | null; year?: number | null; description?: string | null; makerName?: string | null; architect?: string | null; published?: boolean };
 
 /** Champs d'un projet du Journal. */
-export function JournalProjectForm({ action, values = {}, companies, submitLabel, showPublished }: { action: Action; values?: Values; companies: { id: string; name: string }[]; submitLabel: string; showPublished?: boolean }) {
+export function JournalProjectForm({ action, values = {}, submitLabel, showPublished }: { action: Action; values?: Values; submitLabel: string; showPublished?: boolean }) {
   const tr = useT();
   const [state, formAction, pending] = useActionState(action, null);
   const label = "text-[12px] text-muted";
@@ -33,15 +33,6 @@ export function JournalProjectForm({ action, values = {}, companies, submitLabel
       <label>
         <span className={label}>{tr("Architect — blurred for free accounts")}</span>
         <input name="architect" maxLength={160} defaultValue={values.architect ?? ""} className="field mt-1" />
-      </label>
-      <label className="sm:col-span-2">
-        <span className={label}>{tr("Linked SEFIKH workshop (link to its profile for subscribers)")}</span>
-        <select name="companyId" defaultValue={values.companyId ?? ""} className="field mt-1">
-          <option value="">{tr("None")}</option>
-          {companies.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
       </label>
       <label className="sm:col-span-2">
         <span className={label}>{tr("Description")}</span>

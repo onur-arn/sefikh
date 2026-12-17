@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { db } from "@/lib/db";
-import { LISTED_COMPANY } from "@/lib/access";
 import { JournalPhotos } from "@/components/admin/journal-photos";
 import { JournalProjectForm } from "@/components/admin/journal-project-form";
 import { deleteJournalProject, updateJournalProject } from "../actions";
@@ -17,10 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminJournalProjectPage({ params }: PageProps<"/admin/journal/[id]">) {
   const { id } = await params;
   const tr = await getT();
-  const [p, companies] = await Promise.all([
-    db.journalProject.findUnique({ where: { id }, include: { photos: { orderBy: { position: "asc" } } } }),
-    db.company.findMany({ where: LISTED_COMPANY, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-  ]);
+  const p = await db.journalProject.findUnique({ where: { id }, include: { photos: { orderBy: { position: "asc" } } } });
   if (!p) notFound();
 
   return (
@@ -45,7 +41,7 @@ export default async function AdminJournalProjectPage({ params }: PageProps<"/ad
 
       <section className="border border-line bg-paper p-6">
         <h2 className="mb-5 text-sm font-semibold">{tr("Details")}</h2>
-        <JournalProjectForm action={updateJournalProject} values={p} companies={companies} submitLabel={tr("Save")} showPublished />
+        <JournalProjectForm action={updateJournalProject} values={p} submitLabel={tr("Save")} showPublished />
       </section>
 
       {/* suppression en deux temps, pour éviter une erreur de clic */}

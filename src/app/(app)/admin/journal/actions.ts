@@ -19,7 +19,6 @@ function fields(formData: FormData) {
     description: text("description", 4000),
     makerName: text("makerName"),
     architect: text("architect"),
-    companyId: text("companyId", 40),
     published: formData.get("published") === "on",
   };
 }

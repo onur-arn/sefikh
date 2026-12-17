@@ -6,7 +6,7 @@ import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { guessLanguage } from "@/lib/lang-guess";
 
-type Kind = "company" | "portfolio" | "message";
+type Kind = "company" | "portfolio" | "message" | "journal";
 type Fields = Record<string, string | null>;
 
 /** Bascule entre le texte d'origine et sa traduction automatique vers la langue du visiteur. */

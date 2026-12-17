@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { db } from "@/lib/db";
-import { LISTED_COMPANY } from "@/lib/access";
 import { journalPhotoSrc } from "@/lib/journal";
 import { JournalProjectForm } from "@/components/admin/journal-project-form";
 import { createJournalProject, moveJournalProject, seedDemoJournal } from "./actions";
@@ -17,10 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Projets du Journal publiés par l'équipe SEFIKH. */
 export default async function AdminJournalPage() {
   const tr = await getT();
-  const [projects, companies] = await Promise.all([
-    db.journalProject.findMany({ orderBy: [{ position: "asc" }, { createdAt: "desc" }], include: { photos: { orderBy: { position: "asc" }, take: 1 }, _count: { select: { photos: true } } } }),
-    db.company.findMany({ where: LISTED_COMPANY, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-  ]);
+  const projects = await db.journalProject.findMany({ orderBy: [{ position: "asc" }, { createdAt: "desc" }], include: { photos: { orderBy: { position: "asc" }, take: 1 }, _count: { select: { photos: true } } } });
 
   return (
     <div className="space-y-10">
@@ -70,7 +66,7 @@ export default async function AdminJournalPage() {
         <h2 className="text-sm font-semibold">{tr("New project")}</h2>
         <p className="mt-1 text-[12.5px] text-muted">{tr("Fill in the details, then add the photos on the next page and publish.")}</p>
         <div className="mt-5">
-          <JournalProjectForm action={createJournalProject} companies={companies} submitLabel={tr("Create and add photos")} />
+          <JournalProjectForm action={createJournalProject} submitLabel={tr("Create and add photos")} />
         </div>
       </section>
     </div>

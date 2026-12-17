@@ -9,7 +9,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { visitorId } from "@/lib/visitor";
 import { getLocale } from "@/i18n/server";
 
-const Body = z.object({ kind: z.enum(["company", "portfolio", "message"]), id: z.string().min(1).max(64) });
+const Body = z.object({ kind: z.enum(["company", "portfolio", "message", "journal"]), id: z.string().min(1).max(64) });
 
 /**
  * Traduction d'un contenu publié, vers la langue de l'utilisateur.
@@ -31,6 +31,10 @@ export async function POST(request: Request) {
     fields = await db.company.findFirst({ where: { id, ...visible }, select: { tagline: true, about: true, productionCapacity: true } });
   } else if (kind === "portfolio" && visible) {
     fields = await db.portfolioImage.findFirst({ where: { id, status: "APPROVED", company: visible }, select: { title: true, description: true } });
+  }
+  // Projet du Journal : même accès que sa page (tout compte connecté).
+  if (kind === "journal" && me) {
+    fields = await db.journalProject.findFirst({ where: { id, published: true }, select: { title: true, location: true, description: true } });
   }
   if (kind === "message" && me) {
     const m = await db.message.findUnique({ where: { id }, select: { body: true, conversationId: true } });

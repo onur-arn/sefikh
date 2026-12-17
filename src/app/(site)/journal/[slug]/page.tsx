@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { journalPhotoSrc } from "@/lib/journal";
 import { ButtonLink } from "@/components/ui/button";
 import { Blurred } from "@/components/ui/blurred";
+import { JournalText } from "@/components/translate/journal-text";
 import { getT } from "@/i18n/server";
 
 /** Projet publié du Journal ; les anciens liens (articles, réalisations d'artisans) renvoient au Journal. */
@@ -43,11 +44,7 @@ export default async function JournalProjectPage({ params }: PageProps<"/journal
         <ArrowLeft className="size-3.5" /> {tr("Journal")}
       </Link>
 
-      <header className="mt-6 max-w-3xl">
-        <p className="kicker">{tr("SEFIKH Projects")}</p>
-        <h1 className="display mt-3 text-4xl sm:text-5xl">{p.title}</h1>
-        <p className="folio mt-3">{[p.location, p.year].filter(Boolean).join(" · ") || tr("Project")}</p>
-      </header>
+      <JournalText id={p.id} kicker={<p className="kicker">{tr("SEFIKH Projects")}</p>} title={p.title} meta={[p.location, p.year].filter(Boolean).join(" · ") || tr("Project")} location={p.location} description={p.description}>
 
       {(p.makerName || p.architect) && (
         <dl className="mt-8 grid max-w-3xl gap-x-10 gap-y-4 border-y border-ink/70 py-5 sm:grid-cols-2">
@@ -77,14 +74,7 @@ export default async function JournalProjectPage({ params }: PageProps<"/journal
           <ButtonLink href="/subscription" size="sm">{tr("See plans")}</ButtonLink>
         </div>
       )}
-
-      {p.description && (
-        <div className="mt-10 max-w-3xl space-y-4 text-[15.5px] leading-relaxed text-ink-soft">
-          {p.description.split(/\n{2,}/).map((d, i) => (
-            <p key={i}>{d}</p>
-          ))}
-        </div>
-      )}
+      </JournalText>
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {p.photos.map((ph, i) => (
