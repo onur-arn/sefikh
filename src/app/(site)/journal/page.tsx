@@ -36,17 +36,19 @@ export default async function JournalPage() {
       <header className="mx-auto max-w-4xl text-center">
         {/* deux lignes sur ordinateur : largeur et taille calées, coupure équilibrée */}
         <h1 className="display mx-auto max-w-[50rem] text-balance text-2xl sm:text-[1.6rem] sm:leading-snug">{tr("What the creative industry is searching for, in real time on SEFIKH.")}</h1>
-        {/* même présentation que l'encadré « Appels d'offres » */}
-        <div className="mx-auto mt-8 max-w-3xl border border-brass/25 bg-brass-light p-8 text-center sm:p-10">
-          <p className="mx-auto max-w-2xl text-[14.5px] leading-relaxed text-ink-soft">{tr("A project carried out with the platform's artisans deserves to be told. Contact us to feature your work in the Journal section and share it with the whole SEFIKH community.")}</p>
-          <ButtonLink href="/contact" size="lg" className="mt-6">
-            {tr("Share your project? Contact us")} <ArrowRight className="size-3.5" />
-          </ButtonLink>
-        </div>
+        {/* la phrase, en citation sous le titre */}
+        <p className="mx-auto mt-5 max-w-2xl text-balance font-display text-[1.05rem] italic leading-relaxed text-ink-soft sm:text-lg">« {tr("A project carried out with the platform's artisans deserves to be told. Contact us to feature your work in the Journal section and share it with the whole SEFIKH community.")} »</p>
       </header>
 
       <section className="mt-16 border-t border-ink/70 pt-8">
         <h2 className="kicker self-start">{tr("SEFIKH Projects")}</h2>
+        {/* même présentation que l'encadré « Appels d'offres » */}
+        <div className="mt-5 border border-brass/25 bg-brass-light p-8 sm:p-10">
+          <p className="max-w-2xl text-[14.5px] leading-relaxed text-ink-soft">{tr("A project carried out with the platform's artisans deserves to be told. Contact us to feature your work in the Journal section and share it with the whole SEFIKH community.")}</p>
+          <ButtonLink href="/contact" size="lg" className="mt-6">
+            {tr("Share your project? Contact us")} <ArrowRight className="size-3.5" />
+          </ButtonLink>
+        </div>
 
         <div className="mt-10">
           {projects.length === 0 ? (

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canContactMakers, getConversationForUser, markConversationRead, otherUserId } from "@/lib/messaging";
 import { isOnline } from "@/lib/realtime";
-import { getPlan, limitsFor } from "@/lib/plans";
+import { limitsFor } from "@/lib/plans";
 import { QUOTE_SELECT, wireQuote } from "@/lib/quotes-server";
 import { getProgress, quoteSummary } from "@/lib/progress";
 
@@ -32,7 +32,6 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
   const otherReadAt = side === "client" ? conv.proLastReadAt : conv.clientLastReadAt;
   const otherId = otherUserId(conv, side);
   // Les coordonnées d'un atelier ne sont jamais transmises aux clients (seulement à l'équipe SEFIKH).
-  const showContact = side === "pro" || me.role === "ADMIN";
   // Avancement de l'artisan (sur le projet de la conversation, sinon sur la conversation) et état des devis.
   const [progress, quotes] = after
     ? [undefined, undefined]
@@ -54,8 +53,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/conversation
           quotes: quotes ? quoteSummary(quotes) : undefined,
           other:
             side === "client"
-              ? { userId: otherId, name: conv.company.name, avatarKey: conv.company.logoKey, href: `/makers/${conv.company.slug}`, location: [conv.company.city, conv.company.country].filter(Boolean).join(", "), email: showContact ? conv.company.publicEmail : null, phone: showContact ? conv.company.phone : null, role: "Maker" }
-              : { userId: otherId, name: conv.client.clientProfile?.studioName || conv.client.name, contactName: conv.client.name, avatarKey: conv.client.avatarKey, href: null, location: [conv.client.clientProfile?.city, conv.client.clientProfile?.country].filter(Boolean).join(", "), email: conv.client.email, phone: null, role: conv.client.clientProfile?.clientType ?? "Creative" },
+              ? { userId: otherId, name: conv.company.name, avatarKey: conv.company.logoKey, href: `/makers/${conv.company.slug}`, location: [conv.company.city, conv.company.country].filter(Boolean).join(", "), role: "Maker" }
+              : { userId: otherId, name: conv.client.clientProfile?.studioName || conv.client.name, contactName: conv.client.name, avatarKey: conv.client.avatarKey, href: null, location: [conv.client.clientProfile?.city, conv.client.clientProfile?.country].filter(Boolean).join(", "), role: conv.client.clientProfile?.clientType ?? "Creative" },
         },
     otherReadAt,
     otherOnline: await isOnline(otherId),

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, Camera, Check, CheckCheck, ExternalLink, FileSignature, FileText, FolderOpen, Hammer, Inbox as InboxIcon, Info, Mail, MapPin, Paperclip, Phone, Search, Send, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, Camera, Check, CheckCheck, ExternalLink, FileSignature, FileText, FolderOpen, Hammer, Inbox as InboxIcon, Info, MapPin, Paperclip, Search, Send, X } from "lucide-react";
 import { Avatar } from "@/components/ui/misc";
 import { useRealtime, useRealtimeConnected } from "@/lib/realtime-client";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ type Detail = {
   project: { id: string; title: string; city: string | null; country: string | null; budget: string | null; timeline: string | null } | null;
   progress: ProgressT;
   quotes: QuoteSummary;
-  other: { userId: string; name: string; contactName?: string; avatarKey: string | null; href: string | null; location: string; email: string | null; phone: string | null; role: string };
+  other: { userId: string; name: string; contactName?: string; avatarKey: string | null; href: string | null; location: string; role: string };
 };
 type FileRow = AttachmentT & { conversationId: string; with: string; createdAt: string };
 
@@ -555,19 +555,6 @@ function Thread({ id, me, wideOpen, drawerOpen, onToggleDetails, onBack, onChang
             {detail.other.location && (
               <li className="flex gap-2">
                 <MapPin className="size-4 shrink-0 text-muted" /> {detail.other.location}
-              </li>
-            )}
-            {detail.other.email ? (
-              <li className="flex gap-2">
-                <Mail className="size-4 shrink-0 text-muted" />
-                <a href={`mailto:${detail.other.email}`} className="truncate hover:underline">
-                  {detail.other.email}
-                </a>
-              </li>
-            ) : null}
-            {detail.other.phone && (
-              <li className="flex gap-2">
-                <Phone className="size-4 shrink-0 text-muted" /> {detail.other.phone}
               </li>
             )}
           </ul>
