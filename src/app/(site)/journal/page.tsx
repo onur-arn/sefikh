@@ -36,8 +36,6 @@ export default async function JournalPage() {
       <header className="mx-auto max-w-4xl text-center">
         {/* deux lignes sur ordinateur : largeur et taille calées, coupure équilibrée */}
         <h1 className="display mx-auto max-w-[50rem] text-balance text-2xl sm:text-[1.6rem] sm:leading-snug">{tr("What the creative industry is searching for, in real time on SEFIKH.")}</h1>
-        {/* la phrase, en citation sous le titre */}
-        <p className="mx-auto mt-5 max-w-2xl text-balance font-display text-[1.05rem] italic leading-relaxed text-ink-soft sm:text-lg">« {tr("A project carried out with the platform's artisans deserves to be told. Contact us to feature your work in the Journal section and share it with the whole SEFIKH community.")} »</p>
       </header>
 
       <section className="mt-16 border-t border-ink/70 pt-8">
