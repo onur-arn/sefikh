@@ -160,6 +160,7 @@ model Company {
   impressions   SearchImpression[]
   groups        ProjectGroupMember[]
   progress      MakerProgress[]
+  journalTags   JournalTag[]
   journal       JournalProject[]
 
   @@index([country, city])
@@ -666,6 +667,20 @@ model JournalProject {
   updatedAt   DateTime @updatedAt
 
   photos JournalPhoto[]
+  tags   JournalTag[]
+}
+
+/// Professionnel SEFIKH tagué dans un projet du Journal (son nom renvoie à sa fiche).
+model JournalTag {
+  id        String         @id @default(cuid())
+  projectId String
+  project   JournalProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  position  Int            @default(0)
+
+  @@unique([projectId, companyId])
+  @@index([companyId])
 }
 
 model JournalPhoto {

@@ -2,12 +2,13 @@
 
 import { useActionState } from "react";
 import { useT } from "@/i18n/client";
+import { JournalTagPicker, type TaggableCompany } from "@/components/admin/journal-tag-picker";
 
 type Action = (state: { error?: string; ok?: boolean } | null, formData: FormData) => Promise<{ error?: string; ok?: boolean } | null>;
-type Values = { id?: string; title?: string; location?: string | null; year?: number | null; description?: string | null; makerName?: string | null; architect?: string | null; published?: boolean };
+type Values = { id?: string; title?: string; location?: string | null; year?: number | null; description?: string | null; makerName?: string | null; architect?: string | null; published?: boolean; tags?: string[] };
 
 /** Champs d'un projet du Journal. */
-export function JournalProjectForm({ action, values = {}, submitLabel, showPublished }: { action: Action; values?: Values; submitLabel: string; showPublished?: boolean }) {
+export function JournalProjectForm({ action, values = {}, companies, submitLabel, showPublished }: { action: Action; values?: Values; companies: TaggableCompany[]; submitLabel: string; showPublished?: boolean }) {
   const tr = useT();
   const [state, formAction, pending] = useActionState(action, null);
   const label = "text-[12px] text-muted";
@@ -34,6 +35,10 @@ export function JournalProjectForm({ action, values = {}, submitLabel, showPubli
         <span className={label}>{tr("Architect — blurred for free accounts")}</span>
         <input name="architect" maxLength={160} defaultValue={values.architect ?? ""} className="field mt-1" />
       </label>
+      <div className="sm:col-span-2">
+        <span className={label}>{tr("Tagged SEFIKH professionals — their name links to their page")}</span>
+        <JournalTagPicker companies={companies} initial={values.tags} />
+      </div>
       <label className="sm:col-span-2">
         <span className={label}>{tr("Description")}</span>
         <textarea name="description" rows={5} maxLength={4000} defaultValue={values.description ?? ""} className="field mt-1 resize-y" />

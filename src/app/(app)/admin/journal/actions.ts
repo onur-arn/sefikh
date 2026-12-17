@@ -6,6 +6,9 @@ import { requireAdmin } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { DEMO_JOURNAL_PROJECTS } from "@/lib/journal";
 import { removeFile } from "@/lib/storage";
+import { LISTED_COMPANY } from "@/lib/access";
+
+const MAX_JOURNAL_TAGS = 10;
 
 type State = { error?: string; ok?: boolean } | null;
 
@@ -23,6 +26,14 @@ function fields(formData: FormData) {
   };
 }
 
+/** Professionnels tagués : ateliers en ligne uniquement, dans l'ordre choisi. */
+async function saveTags(projectId: string, formData: FormData) {
+  const wanted = [...new Set(formData.getAll("tag").map(String))].slice(0, MAX_JOURNAL_TAGS);
+  const ok = new Set((await db.company.findMany({ where: { id: { in: wanted }, ...LISTED_COMPANY }, select: { id: true } })).map((c) => c.id));
+  const ids = wanted.filter((id) => ok.has(id));
+  await db.$transaction([db.journalTag.deleteMany({ where: { projectId } }), db.journalTag.createMany({ data: ids.map((companyId, position) => ({ projectId, companyId, position })) })]);
+}
+
 function refresh(id?: string) {
   revalidatePath("/journal");
   revalidatePath("/admin/journal");
@@ -36,6 +47,7 @@ export async function createJournalProject(_: State, formData: FormData): Promis
   if (!data.title) return { error: "Give the project a title." };
   const count = await db.journalProject.count();
   const p = await db.journalProject.create({ data: { ...data, published: false, position: -count } });
+  await saveTags(p.id, formData);
   refresh();
   redirect(`/admin/journal/${p.id}`);
 }
@@ -47,6 +59,7 @@ export async function updateJournalProject(_: State, formData: FormData): Promis
   if (!data.title) return { error: "Give the project a title." };
   if (data.published && !(await db.journalPhoto.count({ where: { projectId: id } }))) return { error: "Add at least one photo before publishing." };
   await db.journalProject.update({ where: { id }, data });
+  await saveTags(id, formData);
   refresh(id);
   return { ok: true };
 }

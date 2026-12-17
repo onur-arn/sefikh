@@ -1865,5 +1865,9 @@
 "The client asks you for a quote.": "El cliente te pide un presupuesto.",
 "The maker is notified and can prepare the quote directly in this conversation.": "El artesano recibe un aviso y puede preparar el presupuesto directamente en esta conversación.",
 "You asked the maker for a quote.": "Has pedido un presupuesto al artesano.",
-"{name} asks you for a quote": "{name} te pide un presupuesto"
+"{name} asks you for a quote": "{name} te pide un presupuesto",
+"No professional found.": "No se ha encontrado ningún profesional.",
+"On SEFIKH": "En SEFIKH",
+"Search a professional by name or city": "Buscar un profesional por nombre o ciudad",
+"Tagged SEFIKH professionals — their name links to their page": "Profesionales SEFIKH etiquetados — su nombre enlaza a su página"
 }

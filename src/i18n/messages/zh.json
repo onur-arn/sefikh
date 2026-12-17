@@ -1865,5 +1865,9 @@
 "The client asks you for a quote.": "客户请您提供报价。",
 "The maker is notified and can prepare the quote directly in this conversation.": "工匠会收到通知，并可直接在此对话中准备报价单。",
 "You asked the maker for a quote.": "您已向工匠请求报价。",
-"{name} asks you for a quote": "{name} 请您提供报价"
+"{name} asks you for a quote": "{name} 请您提供报价",
+"No professional found.": "未找到专业人士。",
+"On SEFIKH": "在 SEFIKH 上",
+"Search a professional by name or city": "按名称或城市搜索专业人士",
+"Tagged SEFIKH professionals — their name links to their page": "已标记的 SEFIKH 专业人士 — 点击名称进入其页面"
 }

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { db } from "@/lib/db";
 import { journalPhotoSrc } from "@/lib/journal";
 import { JournalProjectForm } from "@/components/admin/journal-project-form";
+import { taggableCompanies } from "@/lib/journal-tags";
 import { createJournalProject, moveJournalProject, seedDemoJournal } from "./actions";
 import { getT } from "@/i18n/server";
 
@@ -66,7 +67,7 @@ export default async function AdminJournalPage() {
         <h2 className="text-sm font-semibold">{tr("New project")}</h2>
         <p className="mt-1 text-[12.5px] text-muted">{tr("Fill in the details, then add the photos on the next page and publish.")}</p>
         <div className="mt-5">
-          <JournalProjectForm action={createJournalProject} submitLabel={tr("Create and add photos")} />
+          <JournalProjectForm action={createJournalProject} companies={await taggableCompanies()} submitLabel={tr("Create and add photos")} />
         </div>
       </section>
     </div>

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { permanentRedirect, redirect } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
-import { canSeeMakers } from "@/lib/access";
+import { canSeeMakers, LISTED_COMPANY } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { journalPhotoSrc } from "@/lib/journal";
@@ -16,7 +16,7 @@ import { getT } from "@/i18n/server";
 function findProject(id: string) {
   return db.journalProject.findFirst({
     where: { id, published: true },
-    include: { photos: { orderBy: { position: "asc" } }, company: { select: { slug: true } } },
+    include: { photos: { orderBy: { position: "asc" } }, tags: { orderBy: { position: "asc" }, where: { company: LISTED_COMPANY }, select: { company: { select: { name: true, slug: true, city: true } } } } },
   });
 }
 
@@ -46,13 +46,13 @@ export default async function JournalProjectPage({ params }: PageProps<"/journal
 
       <JournalText id={p.id} kicker={<p className="kicker">{tr("SEFIKH Projects")}</p>} title={p.title} meta={[p.location, p.year].filter(Boolean).join(" · ") || tr("Project")} location={p.location} description={p.description}>
 
-      {(p.makerName || p.architect) && (
+      {(p.makerName || p.architect || p.tags.length > 0) && (
         <dl className="mt-8 grid max-w-3xl gap-x-10 gap-y-4 border-y border-ink/70 py-5 sm:grid-cols-2">
           {p.makerName && (
             <div>
               <dt className="text-[11px] uppercase tracking-[0.14em] text-muted">{tr("Makers")}</dt>
               <dd className="mt-1 text-[15px]">
-                {!access ? <Blurred length={p.makerName.length} label={reserved} /> : p.company ? <Link href={`/makers/${p.company.slug}`} className="link-underline">{p.makerName}</Link> : p.makerName}
+                {access ? p.makerName : <Blurred length={p.makerName.length} label={reserved} />}
               </dd>
             </div>
           )}
@@ -62,10 +62,26 @@ export default async function JournalProjectPage({ params }: PageProps<"/journal
               <dd className="mt-1 text-[15px]">{access ? p.architect : <Blurred length={p.architect.length} label={reserved} />}</dd>
             </div>
           )}
+          {p.tags.length > 0 && (
+            <div className="sm:col-span-2">
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-muted">{tr("On SEFIKH")}</dt>
+              <dd className="mt-1.5 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+                {p.tags.map(({ company: c }, i) =>
+                  access ? (
+                    <Link key={c.slug} href={`/makers/${c.slug}`} className="text-brass-dark underline decoration-brass/40 underline-offset-4 hover:decoration-brass">
+                      @{c.name}
+                    </Link>
+                  ) : (
+                    <Blurred key={i} length={c.name.length + 1} label={reserved} />
+                  ),
+                )}
+              </dd>
+            </div>
+          )}
         </dl>
       )}
 
-      {!access && (p.makerName || p.architect) && (
+      {!access && (p.makerName || p.architect || p.tags.length > 0) && (
         <div className="mt-6 flex max-w-3xl flex-col gap-4 border border-brass/25 bg-brass-light p-5 sm:flex-row sm:items-center">
           <p className="flex flex-1 items-start gap-2 text-[14px] leading-relaxed text-ink-soft">
             <Lock className="mt-0.5 size-4 shrink-0 text-brass" />
