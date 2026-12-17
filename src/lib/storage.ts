@@ -13,7 +13,7 @@ const useBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
 const root = path.resolve(process.cwd(), env.storageDir);
 
 /** Préfixes publics (servis sans contrôle d'accès). */
-export const PUBLIC_PREFIXES = ["portfolio/", "avatars/", "covers/", "logos/"];
+export const PUBLIC_PREFIXES = ["portfolio/", "avatars/", "covers/", "logos/", "journal/"];
 
 export function isPublicKey(key: string) {
   return PUBLIC_PREFIXES.some((p) => key.startsWith(p));

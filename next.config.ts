@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
     // (quota de transformations du plan Hobby, et un appel de fonction de moins par image et par taille).
     unoptimized: true,
     qualities: [60, 75, 85],
-    localPatterns: [{ pathname: "/files/**" }, { pathname: "/images/**" }],
+    localPatterns: [{ pathname: "/files/**" }, { pathname: "/images/**" }, { pathname: "/journal-demo/**" }],
   },
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },

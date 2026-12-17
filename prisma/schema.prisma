@@ -160,6 +160,7 @@ model Company {
   impressions   SearchImpression[]
   groups        ProjectGroupMember[]
   progress      MakerProgress[]
+  journal       JournalProject[]
 
   @@index([country, city])
   @@index([published])
@@ -640,5 +641,41 @@ model MakerProgress {
   updatedAt      DateTime  @updatedAt
 
   @@unique([companyId, projectId])
+  @@index([projectId])
+}
+
+// ───────────────────────────── Journal (projets SEFIKH) ─────────────────────────────
+
+/// Projet réalisé publié par l'équipe SEFIKH dans le Journal. Les noms de l'artisan et de l'architecte
+/// sont floutés pour les comptes sans offre payante.
+model JournalProject {
+  id          String   @id @default(cuid())
+  title       String
+  location    String?
+  year        Int?
+  description String?
+  makerName   String? // artisan(s) / atelier(s) du projet
+  companyId   String? // atelier SEFIKH lié (lien vers sa fiche pour les abonnés)
+  company     Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  architect   String?
+  published   Boolean  @default(true)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  photos JournalPhoto[]
+}
+
+model JournalPhoto {
+  id        String         @id @default(cuid())
+  projectId String
+  project   JournalProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key       String // clé de stockage (journal/…) ou image du site (/journal-demo/…)
+  thumbKey  String?
+  width     Int
+  height    Int
+  position  Int            @default(0)
+  createdAt DateTime       @default(now())
+
   @@index([projectId])
 }

@@ -3,11 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { APPROVED_PHOTO, canSeeMakers, LISTED_COMPANY } from "@/lib/access";
+import { canSeeMakers } from "@/lib/access";
+import { journalPhotoSrc } from "@/lib/journal";
 import { getCurrentUser } from "@/lib/auth/session";
-import { kindLabel } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { fileUrl } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import { Blurred } from "@/components/ui/blurred";
 
@@ -16,30 +15,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: tr("Journal"), description: tr("What the creative industry is searching for, in real time on SEFIKH.") };
 }
 
-/** Projets réalisés : les réalisations nommées (projet renseigné) des ateliers en ligne, les plus récentes d'abord. */
-async function realisedProjects() {
-  const photos = await db.portfolioImage.findMany({
-    where: { ...APPROVED_PHOTO, projectName: { not: null }, company: LISTED_COMPANY },
-    orderBy: { createdAt: "desc" },
-    take: 24,
-    select: { id: true, key: true, thumbKey: true, width: true, height: true, projectName: true, location: true, year: true, company: { select: { name: true, slug: true, kind: true, city: true, country: true } } },
+/** Projets du Journal publiés par l'équipe SEFIKH (administration → Journal), dans l'ordre choisi. */
+async function journalProjects() {
+  return db.journalProject.findMany({
+    where: { published: true, photos: { some: {} } },
+    orderBy: [{ position: "asc" }, { createdAt: "desc" }],
+    take: 30,
+    include: { photos: { orderBy: { position: "asc" }, take: 1 } },
   });
-  // Une seule photo par projet.
-  const seen = new Set<string>();
-  return photos.filter((p) => {
-    const k = `${p.company.slug}:${p.projectName}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  }).slice(0, 9);
 }
 
 /** Journal (v2) : SEFIKH Projects — projets réalisés et appels d'offres. Les articles « Stories of materials » sont retirés. */
 export default async function JournalPage() {
   const tr = await getT();
-  const [projects, user] = await Promise.all([realisedProjects(), getCurrentUser()]);
+  const [projects, user] = await Promise.all([journalProjects(), getCurrentUser()]);
   const access = canSeeMakers(user);
-  const kindName = (k: string) => tr(kindLabel(k));
 
   return (
     <div className="container-x pb-24 pt-12 sm:pt-16">
@@ -64,23 +54,22 @@ export default async function JournalPage() {
           ) : (
             <div className="mt-6 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p) => {
-                const body = (
-                  <>
+                const cover = p.photos[0]!;
+                const names = [p.makerName, p.architect].filter((x): x is string => !!x);
+                return (
+                  <Link key={p.id} href={`/journal/${p.id}`} className="group block">
                     <div className="relative aspect-[4/3] overflow-hidden bg-sand">
-                      <Image src={fileUrl(p.thumbKey ?? p.key)!} alt={p.projectName ?? ""} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-[900ms] group-hover:scale-[1.03]" />
+                      <Image src={journalPhotoSrc(cover.thumbKey ?? cover.key)} alt={p.title} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-[900ms] group-hover:scale-[1.03]" />
                     </div>
                     <div className="mt-3 border-t border-ink/70 pt-2.5">
                       <p className="folio">{[p.location, p.year].filter(Boolean).join(" · ") || tr("Project")}</p>
-                      <h4 className="display mt-1 text-xl transition-colors group-hover:text-brass">{p.projectName}</h4>
-                      <p className="mt-1 text-[13px] text-muted">
-                        {access ? p.company.name : <><Blurred length={p.company.name.length} label={tr("Reserved for subscribers")} /> · {kindName(p.company.kind)}</>}
-                      </p>
+                      <h4 className="display mt-1 text-xl transition-colors group-hover:text-brass">{p.title}</h4>
+                      {names.length > 0 && (
+                        <p className="mt-1 text-[13px] text-muted">
+                          {access ? names.join(" · ") : names.map((n, i) => <span key={i}>{i > 0 && " · "}<Blurred length={n.length} label={tr("Reserved for subscribers")} /></span>)}
+                        </p>
+                      )}
                     </div>
-                  </>
-                );
-                return (
-                  <Link key={p.id} href={`/journal/${p.id}`} className="group block">
-                    {body}
                   </Link>
                 );
               })}
